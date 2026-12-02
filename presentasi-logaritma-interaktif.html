@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logaritma — Presentasi Interaktif</title>
+<style>
+:root{
+  --ink:#1e293b; --ink2:#475569; --head:#312e81;
+  --p1:#4f46e5; --p2:#7c3aed; --teal:#0d9488; --amber:#d97706; --rose:#e11d48; --green:#16a34a;
+  --line:#e0e7ff; --card:#ffffff;
+  --shadow:0 10px 30px rgba(79,70,229,.10);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(155deg,#eef2ff 0%,#f5f3ff 45%,#ecfeff 100%);min-height:100dvh;overflow:hidden}
+
+/* ---------- Slides ---------- */
+.slide{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding:clamp(18px,3.2vw,44px) clamp(14px,4vw,54px) clamp(96px,12vh,120px);
+  opacity:0;visibility:hidden;transform:translateY(14px);
+  transition:opacity .35s ease,transform .35s ease,visibility .35s;z-index:1}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+.inner{max-width:1120px;margin:0 auto}
+.slide.active .rise{animation:rise .5s both}
+.rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}.rise.d3{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Typography ---------- */
+h1{font-size:clamp(2.4rem,7vw,4.2rem);margin:.1em 0;color:var(--head);letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(1.5rem,3.6vw,2.2rem);color:var(--head);margin:.2em 0 .35em;letter-spacing:-.01em}
+h3{font-size:clamp(1.05rem,2.4vw,1.3rem);color:var(--head);margin:.2em 0 .5em}
+h4{margin:.2em 0 .3em}
+p,li{font-size:clamp(.95rem,1.6vw,1.06rem);line-height:1.65;color:var(--ink)}
+.sub{color:var(--ink2);font-size:clamp(1rem,2vw,1.18rem)}
+.muted{color:var(--ink2);font-size:.88rem}
+.hint{color:var(--ink2);font-size:.88rem;font-style:italic}
+.center{text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:.5em;background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;
+  font-weight:700;font-size:clamp(.68rem,1.4vw,.78rem);letter-spacing:.14em;text-transform:uppercase;
+  padding:.45em 1em;border-radius:999px;margin:0 0 .9em}
+.hl{background:linear-gradient(transparent 62%,#fde68a 62%);font-weight:700;padding:0 .1em}
+ul,ol{padding-left:1.4em;margin:.4em 0}
+li{margin:.35em 0}
+li::marker{color:var(--p1);font-weight:700}
+
+/* ---------- Math ---------- */
+.math{font-family:Georgia,'Times New Roman',serif;white-space:nowrap}
+sup{font-size:.62em;line-height:0}
+.mrow{font-size:clamp(1.15rem,3vw,1.6rem)}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 .25em;line-height:1.15;font-size:.92em}
+.frac .fn{padding:0 .35em}
+.frac .fd{border-top:1.6px solid currentColor;padding:0 .35em}
+
+/* ---------- Cards & layout ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:clamp(16px,2.4vw,26px);margin:14px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid2c{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.grid2>*,.grid3>*,.grid2c>*{min-width:0}
+@media(max-width:820px){.grid2,.grid3,.grid2c{grid-template-columns:1fr}}
+.accent-b{border-top:4px solid var(--p1)}
+.accent-t{border-top:4px solid var(--teal)}
+.accent-a{border-top:4px solid var(--amber)}
+.accent-r{border-top:4px solid var(--rose)}
+.tint{background:#f5f7ff}
+.divider{height:1px;background:var(--line);margin:18px 0;border:none}
+
+/* ---------- Tags / badges ---------- */
+.tag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:.35em .85em;border-radius:999px;margin-bottom:.6em}
+.tag.m1{background:#e0e7ff;color:#3730a3}.tag.m2{background:#fce7f3;color:#9d174d}.tag.m3{background:#ccfbf1;color:#115e59}
+.tag.mudah{background:#dcfce7;color:#166534}.tag.sedang{background:#fef3c7;color:#92400e}
+.tag.sulit{background:#fee2e2;color:#991b1b}.tag.hots{background:#f3e8ff;color:#6b21a8}
+.tag.done{background:#dcfce7;color:#166534}
+
+/* ---------- Buttons ---------- */
+.btn{cursor:pointer;border:none;border-radius:12px;font-weight:700;font-family:inherit;
+  font-size:clamp(.9rem,1.6vw,1rem);padding:.72em 1.35em;color:#fff;
+  background:linear-gradient(90deg,var(--p1),var(--p2));
+  box-shadow:0 6px 16px rgba(79,70,229,.25);transition:transform .15s,box-shadow .15s,opacity .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn.ghost{background:#fff;color:var(--p1);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--p1)}
+.btn.sm{padding:.45em .9em;font-size:.88rem;border-radius:10px}
+.btn.big{font-size:clamp(1rem,2vw,1.18rem);padding:.9em 1.8em}
+.btn.danger{background:linear-gradient(90deg,#e11d48,#f97316)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ok{background:linear-gradient(90deg,#059669,#16a34a)}
+
+/* ---------- Forms ---------- */
+input[type=text],input[type=number],textarea{font-family:inherit;font-size:1rem;padding:.6em .9em;
+  border:1.5px solid var(--line);border-radius:10px;outline:none;background:#fff;color:var(--ink);width:100%}
+input:focus,textarea:focus{border-color:var(--p1);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+input[type=number]{width:5.2em;text-align:center}
+textarea{resize:vertical;min-height:70px}
+label{font-weight:600;color:var(--ink2);font-size:.9rem;display:block;margin-bottom:.3em}
+.fieldrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Feedback & pembahasan ---------- */
+.fb{margin-top:10px;font-weight:700;padding:.6em 1em;border-radius:10px;display:none}
+.fb.ok{display:block;background:#dcfce7;color:#166534}
+.fb.no{display:block;background:#fee2e2;color:#991b1b}
+.fb.warn{display:block;background:#fef3c7;color:#92400e}
+.bahas{display:none;background:#f0fdf4;border-left:4px solid var(--green);border-radius:10px;
+  padding:12px 16px;margin-top:12px;line-height:1.6}
+.bahas.show{display:block;animation:rise .35s both}
+.bahas h4{margin:.1em 0 .35em;color:#166534;font-size:.95rem}
+.bahas p,.bahas li{font-size:.93rem;margin:.3em 0}
+
+/* ---------- Cover ---------- */
+.cover{min-height:70dvh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.cover h1{background:linear-gradient(90deg,var(--p1),var(--p2),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover-card{max-width:640px;margin:18px auto 0;text-align:left}
+.stu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:560px){.stu-grid{grid-template-columns:1fr}}
+.count-ctl{display:flex;align-items:center;gap:10px}
+.count-ctl b{font-size:1.2rem;color:var(--head);min-width:1.2em;text-align:center}
+
+/* ---------- Anatomi ---------- */
+.anatomy{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:.12em;
+  font-size:clamp(2.1rem,7vw,3.4rem);font-family:Georgia,serif;margin:10px 0 4px}
+.anatomy .b{color:var(--p1);border-bottom:5px solid var(--p1);padding:0 .06em}
+.anatomy .o{color:#94a3b8;margin:0 .05em}
+.anatomy .n{color:var(--amber);border-bottom:5px solid var(--amber);padding:0 .06em}
+.anatomy .h{color:var(--teal);border-bottom:5px solid var(--teal);padding:0 .06em}
+.legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.lchip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.5em 1em;
+  font-size:.9rem;font-weight:600;box-shadow:var(--shadow)}
+.lchip b{font-size:1.05rem}
+
+/* ---------- Equivalensi ---------- */
+.equiv{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap;margin:8px 0}
+.ebox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 22px;text-align:center;
+  box-shadow:var(--shadow);font-size:clamp(1.25rem,3.4vw,1.9rem);font-family:Georgia,serif}
+.earrow{font-size:1.5rem;color:var(--p1);font-weight:800;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.earrow small{font-size:.6rem;color:var(--ink2);font-family:'Segoe UI',sans-serif;font-weight:600;white-space:nowrap}
+
+/* ---------- Tabel ---------- */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{padding:.6em .9em;border-bottom:1px solid #eef2f7;text-align:left;font-size:.94rem}
+th{background:#eef2ff;color:#3730a3;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:none}
+td.ok{color:var(--green);font-weight:700}
+
+/* ---------- Widget interaktif ---------- */
+.widget{background:linear-gradient(135deg,#eef2ff,#ecfeff);border:1.5px dashed var(--p1);border-radius:var(--r);
+  padding:clamp(14px,2.2vw,22px);margin-top:14px}
+.widget .wtitle{font-weight:800;color:var(--p1);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5em}
+.wout{font-size:clamp(1.05rem,2.4vw,1.3rem);font-weight:700;color:var(--head);margin-top:10px;min-height:1.5em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.45em 1em;
+  font-weight:700;font-size:.88rem;color:var(--ink);font-family:inherit;transition:all .15s}
+.chip:hover{border-color:var(--p1);color:var(--p1)}
+
+/* ---------- Kuis ---------- */
+.quiz-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:12px 18px;margin-bottom:12px}
+.qh-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer{font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;color:var(--head);font-variant-numeric:tabular-nums}
+.timer.warn{color:var(--amber)}.timer.danger{color:var(--rose);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.qprog{font-weight:700;color:var(--ink2);font-size:.92rem}
+.qdots{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 16px}
+.qdot{width:14px;height:14px;border-radius:50%;background:#c7d2fe;border:none;cursor:pointer;padding:0;transition:transform .15s}
+.qdot:hover{transform:scale(1.25)}
+.qdot.cur{background:var(--p1);transform:scale(1.3);box-shadow:0 0 0 3px rgba(79,70,229,.25)}
+.qdot.saved{background:var(--green)}
+.qdot .lbl{display:none}
+.opts{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.opt-row{display:flex;gap:12px;align-items:flex-start;background:#f8fafc;border:1.5px solid var(--line);
+  border-radius:12px;padding:10px 14px;font-size:clamp(.95rem,1.8vw,1.08rem)}
+.opt-row .abc{font-weight:800;color:var(--p1);min-width:1.5em}
+.opt-row.key{border-color:var(--green);background:#f0fdf4}
+.sboard{margin-top:16px;border:1.5px solid var(--line);border-radius:var(--r);padding:14px;background:#f8fafc}
+.sboard h4{margin:0 0 10px;color:var(--head)}
+.srow{display:flex;align-items:center;gap:8px;padding:7px 0;flex-wrap:wrap;border-bottom:1px dashed var(--line)}
+.srow:last-child{border-bottom:none}
+.sname{font-weight:700;min-width:8.5em;font-size:.95rem}
+.pbtn{cursor:pointer;width:2.6em;height:2.6em;border-radius:10px;border:2px solid var(--line);background:#fff;
+  font-weight:800;font-size:1rem;color:var(--ink2);font-family:inherit;transition:all .12s}
+.pbtn:hover:not(:disabled){border-color:var(--p1);color:var(--p1)}
+.pbtn.sel{background:var(--p1);border-color:var(--p1);color:#fff}
+.pbtn.right{background:var(--green);border-color:var(--green);color:#fff}
+.pbtn.wrong{background:var(--rose);border-color:var(--rose);color:#fff}
+.pbtn:disabled{cursor:not-allowed}
+.picked{font-size:.8rem;color:var(--ink2);margin-left:4px;font-weight:700}
+.qnav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.confirm{margin-top:14px;background:#fff;border:1.5px solid var(--green);border-radius:var(--r);padding:14px 16px}
+.confirm .kline{font-weight:800;color:var(--green);font-size:1.05rem}
+.banner{display:none;background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-radius:var(--r);
+  padding:14px 20px;font-weight:800;font-size:clamp(1rem,2.2vw,1.2rem);margin:12px 0;text-align:center}
+.banner.show{display:block;animation:rise .4s both}
+.timer-input{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Hasil ---------- */
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.res-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;text-align:center}
+.res-card .nm{font-weight:800;color:var(--head);font-size:1.05rem}
+.res-card .score{font-size:clamp(2.2rem,6vw,3.2rem);font-weight:800;background:linear-gradient(90deg,var(--p1),var(--p2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--p1),var(--p2));border-radius:999px}
+.medal{font-size:1.4rem}
+.rstat{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.rstat span{font-size:.78rem;font-weight:800;padding:.3em .7em;border-radius:999px}
+.rstat .b{background:#dcfce7;color:#166534}.rstat .s{background:#fee2e2;color:#991b1b}.rstat .k{background:#e2e8f0;color:#475569}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0;overflow:hidden}
+details summary{cursor:pointer;font-weight:700;color:var(--head);padding:12px 16px;background:#f8fafc;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--p1);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .dbody{padding:14px 16px}
+
+/* ---------- Navigasi ---------- */
+#progress{position:fixed;top:0;left:0;height:4px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--p1),var(--p2),var(--teal));transition:width .3s}
+.navbtns{position:fixed;right:clamp(10px,2vw,22px);bottom:clamp(10px,2vh,20px);display:flex;gap:10px;z-index:50}
+.nbtn{width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:var(--p1);font-size:1.25rem;
+  cursor:pointer;box-shadow:0 8px 20px rgba(49,46,129,.18);transition:transform .15s;font-family:inherit}
+.nbtn:hover:not(:disabled){transform:scale(1.08)}
+.nbtn:disabled{opacity:.35;cursor:not-allowed}
+#counter{position:fixed;left:clamp(10px,2vw,22px);bottom:clamp(10px,2vh,20px);background:#fff;border:1px solid var(--line);
+  border-radius:999px;padding:.45em 1em;font-weight:700;font-size:.85rem;color:var(--head);box-shadow:var(--shadow);z-index:50}
+#menuBtn,#fsBtn{position:fixed;top:clamp(10px,2vw,18px);z-index:50;width:44px;height:44px;border-radius:12px;
+  border:1px solid var(--line);background:#fff;color:var(--head);font-size:1.05rem;cursor:pointer;box-shadow:var(--shadow);font-family:inherit}
+#menuBtn{right:clamp(10px,2vw,18px)}
+#fsBtn{right:calc(clamp(10px,2vw,18px) + 54px)}
+#menu{position:fixed;inset:0;background:rgba(30,27,75,.55);backdrop-filter:blur(6px);z-index:70;display:none;padding:20px}
+#menu.open{display:flex;align-items:center;justify-content:center}
+.menu-card{background:#fff;border-radius:20px;max-width:580px;width:100%;max-height:80dvh;overflow-y:auto;padding:22px}
+.mitem{display:flex;gap:10px;width:100%;text-align:left;background:none;border:none;padding:.55em .8em;
+  border-radius:10px;cursor:pointer;font-size:.94rem;color:var(--ink);font-family:inherit;font-weight:600}
+.mitem:hover{background:#eef2ff}
+.mitem .mi{color:var(--p1);font-weight:800;min-width:28px}
+.mitem.cur{background:#eef2ff}
+
+/* ---------- Tabs contoh soal ---------- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabbtn{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:.55em 1.3em;
+  font-weight:800;font-size:.92rem;color:var(--ink2);font-family:inherit;transition:all .15s}
+.tabbtn:hover{border-color:var(--p1)}
+.tabbtn.on{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+.tabpane{display:none}.tabpane.on{display:block;animation:rise .3s both}
+
+/* ---------- Refleksi ---------- */
+.rate{display:flex;gap:8px;margin-top:6px}
+.rate .chip.on{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;border-color:transparent}
+
+.empty{border:2px dashed var(--line);border-radius:var(--r);padding:40px 20px;text-align:center;color:var(--ink2)}
+footer.credit{margin-top:10px;font-size:.8rem;color:var(--ink2);text-align:center}
+
+@media(max-width:640px){
+  .slide{padding-top:64px}
+  .math{white-space:normal}
+  .sname{min-width:100%}
+  .srow{gap:6px}
+  .nbtn{width:46px;height:46px}
+  #counter{font-size:.78rem;padding:.4em .8em}
+}
+</style>
+</head>
+<body>
+<!-- ================= SLIDE 1: COVER ================= -->
+<section class="slide" data-title="Cover" id="s-cover">
+  <div class="inner cover">
+    <div class="rise"><span class="kicker">Matematika · Presentasi Interaktif</span></div>
+    <h1 class="rise d1">LOGARITMA</h1>
+    <p class="sub rise d2">Kebalikan dari eksponen — mengubah perkalian menjadi penjumlahan,<br>dan masalah dunia nyata menjadi mudah dihitung.</p>
+    <div class="card cover-card rise d3">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h3 style="margin:0">Daftar Siswa</h3>
+        <div class="count-ctl">
+          <button class="btn ghost sm" id="stuMinus" aria-label="Kurangi siswa">−</button>
+          <b id="stuCount">2</b>
+          <button class="btn ghost sm" id="stuPlus" aria-label="Tambah siswa">+</button>
+          <span class="muted">siswa (1–4)</span>
+        </div>
+      </div>
+      <div id="stuInputs" class="stu-grid"></div>
+      <p class="hint">Nama akan otomatis dipakai di papan jawaban kuis, hasil, dan slide penutup. Geser layar / gunakan tombol ◀ ▶ untuk pindah slide.</p>
+      <button class="btn big" id="goStart">Mulai Belajar →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 2: APERSEPSI ================= -->
+<section class="slide" data-title="Apersepsi">
+  <div class="inner">
+    <span class="kicker">Apersepsi</span>
+    <h2>Logaritma Sudah Ada di Sekitar Kita</h2>
+    <p class="sub">Sebelum mengenal rumusnya, coba perhatikan: banyak hal di kehidupan diukur dengan cara yang <b>tidak biasa</b> — bukan "berapa kali lipat", tetapi "pangkat berapa".</p>
+    <div class="grid3">
+      <div class="card accent-r">
+        <h3>Gempa Bumi</h3>
+        <p>Berita mengatakan gempa <b>magnitude 7</b> lebih dahsyat daripada magnitude 5. Ternyata bukan 2× lebih kuat, melainkan sekitar <b>1.000 kali lebih besar energi</b>! Perbedaan itu dihitung menggunakan logaritma (Skala Richter).</p>
+      </div>
+      <div class="card accent-t">
+        <h3>Keaslian (pH)</h3>
+        <p>Air sabun (pH 11) terlihat "hanya 4 tingkat" lebih basa daripada air murni (pH 7). Kenyataannya konsentrasinya berbeda <b>10.000 kali</b>. Skala pH adalah logaritma.</p>
+      </div>
+      <div class="card accent-a">
+        <h3>Kecepatan Komputer</h3>
+        <p>Mencari 1 nama di antara 1.000.000 data? Komputer hanya butuh sekitar <b>20 langkah</b> dengan binary search — karena jumlah langkahnya sama dengan <span class="math">log<sub>2</sub> n</span>.</p>
+      </div>
+    </div>
+    <div class="card tint">
+      <h3>Tantangan Berpikir Cepat</h3>
+      <p>Sebuah virus membelah diri menjadi dua <b>setiap jam</b>. Mulai dari 1 virus, setelah berapa jam jumlahnya tepat menjadi <b>1.048.576</b> virus?</p>
+      <div class="chips" id="apercepBtns">
+        <button class="chip" data-a="0">16 jam</button>
+        <button class="chip" data-a="0">18 jam</button>
+        <button class="chip" data-a="1">20 jam</button>
+        <button class="chip" data-a="0">22 jam</button>
+      </div>
+      <div class="fb" id="apercepFb"></div>
+    </div>
+    <div class="card accent-b">
+      <h3>Jembatan Menuju Logaritma</h3>
+      <p>Jika virus membelah setiap jam, maka 1.048.576 = 2<sup>20</sup>. Pertanyaan <i>"2 pangkat berapa = 8?"</i> jawabannya 3 — dan cara menulisnya yang ringkas adalah:</p>
+      <p class="center math mrow" style="color:var(--p1)"><b><sup>2</sup>log 8 = 3</b> &nbsp;⇔&nbsp; 2<sup>3</sup> = 8</p>
+      <p>Pertanyaan <b>"pangkat berapa"</b> inilah yang disebut <span class="hl">logaritma</span>. Hari ini kita mempelajari notasi, sifat-sifatnya, hingga penerapannya di dunia nyata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 3: TUJUAN PEMBELAJARAN ================= -->
+<section class="slide" data-title="Tujuan Pembelajaran">
+  <div class="inner">
+    <span class="kicker">Tujuan Pembelajaran</span>
+    <h2>Setelah Pelajaran Ini, Kita Dapat…</h2>
+    <div class="card">
+      <ol>
+        <li><b>Menjelaskan pengertian logaritma</b> sebagai invers (kebalikan) dari eksponen, beserta syarat-syaratnya.</li>
+        <li><b>Menuliskan notasi logaritma dengan benar</b> serta mengidentifikasi <i>basis</i>, <i>numerus</i>, dan <i>hasil logaritma</i>.</li>
+        <li><b>Menggunakan sifat-sifat logaritma</b> (jumlah, selisih, pangkat, pergantian basis) untuk menyederhanakan dan menghitung nilai ekspresi.</li>
+        <li><b>Menerapkan logaritma</b> pada masalah nyata: skala Richter, pH larutan, desibel, bunga majemuk, dan pertumbuhan bakteri.</li>
+        <li><b>Menyelesaikan soal tingkat HOTS</b>: persamaan logaritma dengan pemeriksaan domain, banyaknya digit bilangan besar, dan analisis perbandingan.</li>
+      </ol>
+    </div>
+    <div class="card tint">
+      <h3>Karakter yang Dilatih</h3>
+      <div class="chips">
+        <span class="chip" style="cursor:default">Teliti (cek domain!)</span>
+        <span class="chip" style="cursor:default">Analitis</span>
+        <span class="chip" style="cursor:default">Kolaboratif (kuis tim)</span>
+        <span class="chip" style="cursor:default">Pantang menyerah</span>
+      </div>
+      <p class="hint">Alur belajar: Pengertian → Sifat-sifat → Penerapan → Contoh soal → Latihan per materi → Kuis 20 soal → Kesimpulan & refleksi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 4: PENGERTIAN ================= -->
+<section class="slide" data-title="Materi 1 · Pengertian">
+  <div class="inner">
+    <span class="kicker">Materi 1 — Pengertian & Notasi Dasar</span>
+    <h2>Apa Itu Logaritma?</h2>
+    <div class="card accent-b">
+      <h3>Definisi</h3>
+      <p><span class="hl">Logaritma adalah operasi kebalikan (invers) dari eksponen/pangkat.</span> Jika diketahui <span class="math">a<sup>x</sup> = b</span>, logaritma menjawab pertanyaan <i>"a pangkat berapa agar hasilnya b?"</i></p>
+      <div class="equiv">
+        <div class="ebox">a<sup>x</sup> = b</div>
+        <div class="earrow">⇔<small>ekspresi eksponen</small></div>
+        <div class="ebox" style="border-color:var(--p1);color:var(--p1)"><b><sup>a</sup>log b = x</b></div>
+        <div class="earrow">⇔<small>ekspresi logaritma</small></div>
+      </div>
+      <p class="center muted">dengan syarat: <b>a &gt; 0</b>, <b>a ≠ 1</b>, dan <b>b &gt; 0</b> &nbsp;(a disebut <i>basis</i>, b disebut <i>numerus</i>)</p>
+    </div>
+    <div class="grid2">
+      <div class="card accent-t">
+        <h3>Mengapa Logaritma Berguna?</h3>
+        <p>Logaritma "menurunkan tingkat" operasi yang sulit menjadi operasi yang mudah:</p>
+        <div class="table-wrap">
+          <table>
+            <tr><th>Di dunia eksponen</th><th>Di dunia logaritma</th></tr>
+            <tr><td class="math">a<sup>p</sup> · a<sup>q</sup> = a<sup>p+q</sup></td><td>perkalian → menjadi <b>penjumlahan</b></td></tr>
+            <tr><td class="math">a<sup>p</sup> / a<sup>q</sup> = a<sup>p−q</sup></td><td>pembagian → menjadi <b>pengurangan</b></td></tr>
+            <tr><td class="math">(a<sup>p</sup>)<sup>q</sup> = a<sup>p·q</sup></td><td>pangkat → menjadi <b>perkalian</b></td></tr>
+          </table>
+        </div>
+        <p>Inilah alasan logaritma menjadi alat andalan ketika bilangannya sangat besar (energi gempa, jumlah bakteri, bunga bank).</p>
+      </div>
+      <div class="card accent-r">
+        <h3>Syarat Definisi — Kenapa Harus Begitu?</h3>
+        <ul>
+          <li><b>b &gt; 0</b> → tidak ada bilangan positif berpangkat yang hasilnya negatif. Contoh: <span class="math"><sup>2</sup>log (−8)</span> <b>tidak terdefinisi</b>.</li>
+          <li><b>a ≠ 1</b> → jika basis 1, maka 1<sup>x</sup> selalu 1, tidak bisa menyatakan bilangan lain. Contoh: <span class="math"><sup>1</sup>log 100</span> <b>tidak boleh</b>.</li>
+          <li><b>a &gt; 0</b> → basis negatif membuat pangkat tidak tetap (kadang positif, kadang negatif), jadi tidak dipakai.</li>
+        </ul>
+        <p class="hint">Catat: pemeriksaan syarat ini kembali muncul saat menyelesaikan soal HOTS (persamaan logaritma). Jangan lewatkan!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 5: ANATOMI NOTASI ================= -->
+<section class="slide" data-title="Materi 1 · Anatomi Notasi">
+  <div class="inner">
+    <span class="kicker">Materi 1 — Pengertian & Notasi Dasar</span>
+    <h2>Bedah Notasi: Basis, Numerus, Hasil</h2>
+    <div class="card accent-b center">
+      <div class="anatomy">
+        <span class="b">2</span><span class="o">log</span><span class="n">8</span><span class="o" style="margin:0 .3em">=</span><span class="h">3</span>
+      </div>
+      <div class="legend">
+        <div class="lchip"><b style="color:var(--p1)">2</b> = <b>Basis</b> — bilangan pokok yang dipangkatkan</div>
+        <div class="lchip"><b style="color:var(--amber)">8</b> = <b>Numerus</b> — bilangan yang dicari logaritmanya</div>
+        <div class="lchip"><b style="color:var(--teal)">3</b> = <b>Hasil logaritma</b> — pangkat yang dicari (2<sup>3</sup> = 8)</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Contoh Beragam</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Notasi</th><th>Diubah ke eksponen</th><th>Hasil</th><th>Keterangan</th></tr>
+          <tr><td class="math"><sup>2</sup>log 8</td><td class="math">2<sup>?</sup> = 8 = 2<sup>3</sup></td><td class="ok">3</td><td>basis 2</td></tr>
+          <tr><td class="math"><sup>3</sup>log 81</td><td class="math">3<sup>?</sup> = 81 = 3<sup>4</sup></td><td class="ok">4</td><td>basis 3</td></tr>
+          <tr><td class="math"><sup>5</sup>log 125</td><td class="math">5<sup>?</sup> = 125 = 5<sup>3</sup></td><td class="ok">3</td><td>basis 5</td></tr>
+          <tr><td class="math"><sup>2</sup>log (1/16)</td><td class="math">2<sup>?</sup> = 1/16 = 2<sup>−4</sup></td><td class="ok">−4</td><td>hasil bisa negatif!</td></tr>
+          <tr><td class="math">log 100</td><td class="math">10<sup>?</sup> = 100</td><td class="ok">2</td><td>tanpa basis → basis 10</td></tr>
+          <tr><td class="math">log 0,1</td><td class="math">10<sup>?</sup> = 0,1 = 10<sup>−1</sup></td><td class="ok">−1</td><td>numerus desimal</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card tint">
+        <h3>Notasi Khusus</h3>
+        <ul>
+          <li><span class="math"><b>log b</b></span> — tanpa basis ditulis → basisnya <b>10</b> (logaritma umum).</li>
+          <li><span class="math"><b>ln b</b></span> — logaritma natural, basisnya <b>e ≈ 2,718</b> (dipakai di keuangan & sains).</li>
+          <li><span class="math"><b>log<sub>2</sub> n</b></span> — logaritma biner, dipakai di <b>informatika</b>.</li>
+        </ul>
+      </div>
+      <div class="card tint">
+        <h3>Fakta Cepat (hafalkan!)</h3>
+        <ul>
+          <li><span class="math"><sup>a</sup>log 1 = 0</span> karena a<sup>0</sup> = 1</li>
+          <li><span class="math"><sup>a</sup>log a = 1</span> karena a<sup>1</sup> = a</li>
+          <li><span class="math"><sup>a</sup>log a<sup>m</sup> = m</span> karena langsung terbaca pangkatnya</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 6: SIFAT DASAR ================= -->
+<section class="slide" data-title="Materi 2 · Sifat Dasar">
+  <div class="inner">
+    <span class="kicker">Materi 2 — Sifat-Sifat Logaritma</span>
+    <h2>Sifat-Sifat Dasar (Sifat 1–4)</h2>
+    <p class="sub">Semua sifat lahir dari definisi <span class="math"><sup>a</sup>log b = x ⇔ a<sup>x</sup> = b</span>. Perhatikan <i>mengapa</i> setiap sifat benar, bukan sekadar hafal.</p>
+    <div class="grid2">
+      <div class="card accent-b">
+        <span class="tag m1">Sifat 1</span>
+        <p class="math mrow"><b><sup>a</sup>log 1 = 0</b></p>
+        <p><b>Mengapa?</b> a<sup>0</sup> = 1 untuk semua a &gt; 0, jadi "a pangkat berapa = 1?" jawabannya selalu 0.</p>
+        <p class="math">Contoh: <sup>5</sup>log 1 = 0; &nbsp;log 1 = 0</p>
+      </div>
+      <div class="card accent-b">
+        <span class="tag m1">Sifat 2</span>
+        <p class="math mrow"><b><sup>a</sup>log a = 1</b></p>
+        <p><b>Mengapa?</b> a<sup>1</sup> = a, sehingga "a pangkat berapa = a?" jawabannya 1.</p>
+        <p class="math">Contoh: <sup>7</sup>log 7 = 1; &nbsp;<sup>10</sup>log 10 = 1</p>
+      </div>
+      <div class="card accent-t">
+        <span class="tag m1">Sifat 3</span>
+        <p class="math mrow"><b><sup>a</sup>log a<sup>m</sup> = m</b></p>
+        <p><b>Mengapa?</b> Numerus sudah berbentuk pangkat dari basisnya, hasilnya langsung pangkatnya.</p>
+        <p class="math">Contoh: <sup>3</sup>log 243 = <sup>3</sup>log 3<sup>5</sup> = 5</p>
+      </div>
+      <div class="card accent-t">
+        <span class="tag m1">Sifat 4</span>
+        <p class="math mrow"><b><sup>a</sup>log (1/b) = −<sup>a</sup>log b</b></p>
+        <p><b>Mengapa?</b> 1/b = b<sup>−1</sup>, sehingga pangkat yang dicari menjadi −1 kali pangkat semula.</p>
+        <p class="math">Contoh: <sup>2</sup>log (1/8) = −<sup>2</sup>log 8 = −3</p>
+      </div>
+    </div>
+    <div class="card tint">
+      <h3>Intuisi Penting</h3>
+      <p>Nilai logaritma <b>boleh negatif</b> ketika numerus berada antara 0 dan 1 (misal pecahan <span class="math">1/8</span>), dan <b>boleh pecahan</b> ketika numerus bukan pangkat bulat dari basis (misal <span class="math"><sup>4</sup>log 8 = 1,5</span>). Logaritma bukan selalu bilangan bulat!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 7: SIFAT OPERASI ================= -->
+<section class="slide" data-title="Materi 2 · Sifat Operasi">
+  <div class="inner">
+    <span class="kicker">Materi 2 — Sifat-Sifat Logaritma</span>
+    <h2>Sifat Operasi: Jumlah, Selisih, Pangkat (Sifat 5–7)</h2>
+    <div class="grid3">
+      <div class="card accent-b">
+        <span class="tag m2">Sifat 5 — Penjumlahan</span>
+        <p class="math mrow"><b><sup>a</sup>log x + <sup>a</sup>log y = <sup>a</sup>log (xy)</b></p>
+        <p><b>Derivasinya:</b> misalkan <span class="math"><sup>a</sup>log x = p</span> dan <span class="math"><sup>a</sup>log y = q</span>, maka x = a<sup>p</sup> dan y = a<sup>q</sup>. Karena itu xy = a<sup>p</sup>·a<sup>q</sup> = a<sup>p+q</sup>, sehingga <span class="math"><sup>a</sup>log (xy) = p + q</span>.</p>
+        <p class="math">Contoh: <sup>3</sup>log 6 + <sup>3</sup>log 4,5 = <sup>3</sup>log 27 = 3</p>
+      </div>
+      <div class="card accent-b">
+        <span class="tag m2">Sifat 6 — Pengurangan</span>
+        <p class="math mrow"><b><sup>a</sup>log x − <sup>a</sup>log y = <sup>a</sup>log (x/y)</b></p>
+        <p><b>Mengapa?</b> a<sup>p</sup> / a<sup>q</sup> = a<sup>p−q</sup> — pembagian eksponen menjadi pengurangan pangkat, jadi sebaliknya untuk logaritma.</p>
+        <p class="math">Contoh: <sup>2</sup>log 40 − <sup>2</sup>log 5 = <sup>2</sup>log 8 = 3</p>
+      </div>
+      <div class="card accent-b">
+        <span class="tag m2">Sifat 7 — Pangkat pada Numerus</span>
+        <p class="math mrow"><b><sup>a</sup>log x<sup>m</sup> = m · <sup>a</sup>log x</b></p>
+        <p><b>Mengapa?</b> Jika <span class="math"><sup>a</sup>log x = p</span> maka x = a<sup>p</sup>, sehingga x<sup>m</sup> = (a<sup>p</sup>)<sup>m</sup> = a<sup>pm</sup> → hasilnya p·m.</p>
+        <p class="math">Contoh: <sup>3</sup>log 9<sup>2</sup> = 2 · <sup>3</sup>log 9 = 2 · 2 = 4</p>
+      </div>
+    </div>
+    <div class="card accent-r">
+      <h3>Waspadai Miskonsepsi!</h3>
+      <div class="grid2">
+        <div>
+          <ul>
+            <li><b>Salah:</b> <span class="math"><sup>a</sup>log (x + y) = <sup>a</sup>log x + <sup>a</sup>log y</span><br><span class="muted">Yang benar: sifat 5 bekerja pada <b>perkalian</b> numerus, bukan penjumlahan.</span></li>
+            <li><b>Salah:</b> <span class="math"><sup>a</sup>log x · <sup>a</sup>log y = <sup>a</sup>log (xy)</span><br><span class="muted">Perkalian DUA logaritma tidak punya sifat penyederhanaan seperti itu.</span></li>
+          </ul>
+        </div>
+        <div>
+          <ul>
+            <li><b>Salah:</b> <span class="math">(<sup>a</sup>log x)<sup>m</sup> = m · <sup>a</sup>log x</span><br><span class="muted">Sifat 7 berlaku untuk <b>x<sup>m</sup> di dalam log</b>, bukan hasil logaritma yang dipangkatkan.</span></li>
+            <li><b>Salah:</b> <span class="math"><sup>a</sup>log b = b<sup>a</sup></span><br><span class="muted">Logaritma adalah invers, bukan penukaran posisi pangkat.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 8: SIFAT BASIS & RINGKASAN ================= -->
+<section class="slide" data-title="Materi 2 · Pergantian Basis">
+  <div class="inner">
+    <span class="kicker">Materi 2 — Sifat-Sifat Logaritma</span>
+    <h2>Pergantian Basis & Sifat Rantai (Sifat 8–9)</h2>
+    <div class="grid2">
+      <div class="card accent-t">
+        <span class="tag m3">Sifat 8 — Pergantian Basis</span>
+        <p class="math mrow"><b><sup>m</sup>log x = <span class="frac"><span class="fn"><sup>n</sup>log x</span><span class="fd"><sup>n</sup>log m</span></span></b></p>
+        <p><b>Kapan dipakai?</b> Ketika numerus dan basis tidak "satu keluarga". Ubah keduanya ke basis yang sama (biasanya 10 atau basis yang diketahui).</p>
+        <p class="math">Contoh: <sup>4</sup>log 8 = <span class="frac"><span class="fn"><sup>2</sup>log 8</span><span class="fd"><sup>2</sup>log 4</span></span> = <span class="frac"><span class="fn">3</span><span class="fd">2</span></span> = 1,5</p>
+      </div>
+      <div class="card accent-t">
+        <span class="tag m3">Sifat 9 — Rantai Logaritma</span>
+        <p class="math mrow"><b><sup>a</sup>log x · <sup>x</sup>log y = <sup>a</sup>log y</b></p>
+        <p><b>Mengapa?</b> Basis log pertama "bertemu" dengan numerus log kedua yang sama → keduanya saling menghilangkan.</p>
+        <p class="math">Contoh: <sup>2</sup>log 3 · <sup>3</sup>log 5 = <sup>2</sup>log 5 &nbsp;&nbsp;(2, log 3, 3, log 5 → 2, log 5)</p>
+        <p class="hint">Turunan menarik: <span class="math"><sup>a</sup>log b · <sup>b</sup>log a = 1</span> karena hasil rantainya <span class="math"><sup>a</sup>log a</span> = 1.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tabel Ringkasan — 9 Sifat Logaritma</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>No</th><th>Sifat</th><th>Contoh</th></tr>
+          <tr><td>1</td><td class="math"><sup>a</sup>log 1 = 0</td><td class="math"><sup>9</sup>log 1 = 0</td></tr>
+          <tr><td>2</td><td class="math"><sup>a</sup>log a = 1</td><td class="math"><sup>9</sup>log 9 = 1</td></tr>
+          <tr><td>3</td><td class="math"><sup>a</sup>log a<sup>m</sup> = m</td><td class="math"><sup>3</sup>log 3<sup>5</sup> = 5</td></tr>
+          <tr><td>4</td><td class="math"><sup>a</sup>log (1/b) = −<sup>a</sup>log b</td><td class="math"><sup>2</sup>log (1/32) = −5</td></tr>
+          <tr><td>5</td><td class="math"><sup>a</sup>log x + <sup>a</sup>log y = <sup>a</sup>log (xy)</td><td class="math"><sup>2</sup>log 4 + <sup>2</sup>log 8 = <sup>2</sup>log 32 = 5</td></tr>
+          <tr><td>6</td><td class="math"><sup>a</sup>log x − <sup>a</sup>log y = <sup>a</sup>log (x/y)</td><td class="math"><sup>2</sup>log 40 − <sup>2</sup>log 5 = <sup>2</sup>log 8 = 3</td></tr>
+          <tr><td>7</td><td class="math"><sup>a</sup>log x<sup>m</sup> = m · <sup>a</sup>log x</td><td class="math"><sup>3</sup>log 9<sup>2</sup> = 4</td></tr>
+          <tr><td>8</td><td class="math"><sup>m</sup>log x = <sup>n</sup>log x / <sup>n</sup>log m</td><td class="math"><sup>4</sup>log 8 = 3/2</td></tr>
+          <tr><td>9</td><td class="math"><sup>a</sup>log x · <sup>x</sup>log y = <sup>a</sup>log y</td><td class="math"><sup>5</sup>log 2 · <sup>2</sup>log 125 = <sup>5</sup>log 125 = 3</td></tr>
+        </table>
+      </div>
+      <p class="hint">Tips HOTS: begitu melihat soal gabungan, urutkan langkah — gabungkan jumlah/selisih dulu (sifat 5–6), lalu pangkat (sifat 7), lalu pergantian basis (sifat 8–9) bila basis berbeda.</p>
+    </div>
+  </div>
+</section>
+<!-- ================= SLIDE 9: PENERAPAN GEMPA ================= -->
+<section class="slide" data-title="Materi 3 · Gempa (Richter)">
+  <div class="inner">
+    <span class="kicker">Materi 3 — Penerapan dalam Kehidupan</span>
+    <h2>Skala Richter: Mengukur Gempa dengan Logaritma</h2>
+    <div class="card accent-r">
+      <h3>Rumus</h3>
+      <p class="math mrow center"><b>M = log ( A / A<sub>0</sub> )</b></p>
+      <p>di mana <b>M</b> = magnitudo, <b>A</b> = amplitudo getaran gempa yang diukur seismograf, dan <b>A<sub>0</sub></b> = amplitudo acuan gempa terkecil. Karena berbasis 10, setiap kenaikan <b>1 magnitudo</b> berarti amplitudo getaran <b>10×</b> lebih besar, dan energinya meningkat sekitar <b>10<sup>1,5</sup> ≈ 31,6×</b>.</p>
+    </div>
+    <div class="grid2">
+      <div class="card accent-a">
+        <h3>Perbandingan Energi</h3>
+        <p class="math mrow"><b><span class="frac"><span class="fn">E<sub>2</sub></span><span class="fd">E<sub>1</sub></span></span> = 10<sup>1,5 (M<sub>2</sub> − M<sub>1</sub>)</sup></b></p>
+        <p><b>Contoh nyata:</b> Gempa Aceh 2004 (M 9,1) dibanding gempa yang berskala M 6,1:</p>
+        <p class="math"><span class="frac"><span class="fn">E<sub>2</sub></span><span class="fd">E<sub>1</sub></span></span> = 10<sup>1,5 × 3</sup> = 10<sup>4,5</sup> ≈ <b>31.600 kali</b> lebih besar energi!</p>
+        <p><b>Contoh kecil:</b> Gempa M 7 vs M 5 → 10<sup>1,5×2</sup> = 10<sup>3</sup> = <b>1.000 kali</b>.</p>
+      </div>
+      <div class="widget">
+        <div class="wtitle">Simulator: Selisih Magnitudo → Rasio Energi</div>
+        <div class="fieldrow">
+          <label style="margin:0">Selisih magnitudo (ΔM):</label>
+          <input type="number" id="richterIn" value="2" min="0" max="10" step="0.1">
+          <button class="btn sm" id="richterGo">Hitung</button>
+        </div>
+        <div class="chips">
+          <button class="chip" data-r="1">ΔM = 1</button>
+          <button class="chip" data-r="2">ΔM = 2</button>
+          <button class="chip" data-r="3">ΔM = 3</button>
+          <button class="chip" data-r="5">ΔM = 5</button>
+        </div>
+        <div class="wout" id="richterOut">—</div>
+        <p class="hint">Coba naikkan ΔM secara bertahap dan rasakan betapa "kejam"-nya skala logaritma.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 10: PENERAPAN pH & dB ================= -->
+<section class="slide" data-title="Materi 3 · pH & Desibel">
+  <div class="inner">
+    <span class="kicker">Materi 3 — Penerapan dalam Kehidupan</span>
+    <h2>Kimia & Akustik: pH Larutan dan Desibel</h2>
+    <div class="grid2c">
+      <div class="card accent-t">
+        <h3>pH = −log [H<sup>+</sup>]</h3>
+        <p><b>pH</b> mengukur keaslian larutan dari konsentrasi ion hidrogen <span class="math">[H<sup>+</sup>]</span> yang biasanya berbentuk <span class="math">10<sup>−k</sup></span> mol/liter. Karena tanda minus, semakin kecil konsentrasinya, semakin besar pH (semakin basa).</p>
+        <div class="table-wrap">
+          <table style="min-width:340px">
+            <tr><th>Larutan</th><th>[H<sup>+</sup>]</th><th>pH</th></tr>
+            <tr><td>Air jeruk</td><td class="math">10<sup>−3</sup></td><td class="ok">3 (asam)</td></tr>
+            <tr><td>Air murni</td><td class="math">10<sup>−7</sup></td><td class="ok">7 (netral)</td></tr>
+            <tr><td>Air sabun</td><td class="math">10<sup>−11</sup></td><td class="ok">11 (basa)</td></tr>
+          </table>
+        </div>
+        <div class="widget">
+          <div class="wtitle">Kalkulator pH</div>
+          <div class="fieldrow">
+            <label style="margin:0">[H<sup>+</sup>] = 10<sup>−k</sup>, dengan k =</label>
+            <input type="number" id="phIn" value="3" min="0" max="14" step="1">
+            <button class="btn sm" id="phGo">Hitung pH</button>
+          </div>
+          <div class="chips">
+            <button class="chip" data-k="3">Jeruk (k=3)</button>
+            <button class="chip" data-k="7">Air netral (k=7)</button>
+            <button class="chip" data-k="11">Sabun (k=11)</button>
+          </div>
+          <div class="wout" id="phOut">—</div>
+        </div>
+      </div>
+      <div class="card accent-a">
+        <h3>β = 10 · log ( I / I<sub>0</sub> )</h3>
+        <p><b>Desibel (dB)</b> mengukur tingkat kebisingan terhadap intensitas ambang pendengaran <span class="math">I<sub>0</sub> = 10<sup>−12</sup></span> watt/m<sup>2</sup>. Skala logaritmik membuat angka tetap kecil meskipun intensitas sebenarnya sangat besar.</p>
+        <div class="table-wrap">
+          <table style="min-width:340px">
+            <tr><th>Suara</th><th>Intensitas I</th><th>β</th></tr>
+            <tr><td>Ambang pendengaran</td><td class="math">10<sup>−12</sup></td><td class="ok">0 dB</td></tr>
+            <tr><td>Percakapan normal</td><td class="math">10<sup>−6</sup></td><td class="ok">60 dB</td></tr>
+            <tr><td>Konser musik keras</td><td class="math">10<sup>−2</sup></td><td class="ok">100 dB</td></tr>
+            <tr><td>Ambang nyeri</td><td class="math">10<sup>0</sup></td><td class="ok">120 dB</td></tr>
+          </table>
+        </div>
+        <p class="hint">Perhatikan: dari 60 dB ke 100 dB naik "hanya 40 dB", tetapi intensitas sebenarnya naik 10<sup>4</sup> = <b>10.000 kali</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 11: PENERAPAN KEUANGAN ================= -->
+<section class="slide" data-title="Materi 3 · Keuangan & Teknologi">
+  <div class="inner">
+    <span class="kicker">Materi 3 — Penerapan dalam Kehidupan</span>
+    <h2>Keuangan, Biologi, dan Teknologi</h2>
+    <div class="grid2">
+      <div class="card accent-b">
+        <h3>Bunga Majemuk & Investasi</h3>
+        <p>Modal M dengan bunga r per tahun menjadi <span class="math">M(1 + r)<sup>t</sup></span>. Pertanyaan <i>"berapa lama agar modal menjadi dua kali lipat?"</i> berarti:</p>
+        <p class="math mrow"><b>(1 + r)<sup>t</sup> = 2 &nbsp;⇒&nbsp; t = <span class="frac"><span class="fn">ln 2</span><span class="fd">ln (1 + r)</span></span></b></p>
+        <p><b>Contoh:</b> bunga 10% per tahun → t = ln 2 / ln 1,1 ≈ <b>7,3 tahun</b>. Ada aturan praktisnya juga: <span class="hl">Aturan 72</span> — t ≈ 72/r%, jadi 72/10 ≈ 7,2 tahun.</p>
+        <div class="widget">
+          <div class="wtitle">Kalkulator "Kapan Menjadi 2× Lipat?"</div>
+          <div class="fieldrow">
+            <label style="margin:0">Bunga r =</label>
+            <input type="number" id="bungaIn" value="10" min="0.5" max="100" step="0.5">
+            <span>% per tahun</span>
+            <button class="btn sm" id="bungaGo">Hitung</button>
+          </div>
+          <div class="chips">
+            <button class="chip" data-b="5">5%</button>
+            <button class="chip" data-b="10">10%</button>
+            <button class="chip" data-b="15">15%</button>
+            <button class="chip" data-b="24">24%</button>
+          </div>
+          <div class="wout" id="bungaOut">—</div>
+        </div>
+      </div>
+      <div>
+        <div class="card accent-t">
+          <h3>Pertumbuhan Bakteri / Populasi</h3>
+          <p>Jika jumlah bakteri tiap jam menjadi 2× (model <span class="math">N = N<sub>0</sub> · 2<sup>t</sup></span>), waktu yang dibutuhkan dicari dengan logaritma: <span class="math">t = <sup>2</sup>log (N / N<sub>0</sub>)</span>.</p>
+          <p><b>Contoh:</b> dari 1.000 bakteri menjadi 32.000 → 2<sup>t</sup> = 32 → t = <b>5 jam</b>. Jika targetnya 5.000.000, jawabannya tidak bulat — di sinilah <b>logaritma desimal/sifat 8</b> diperlukan.</p>
+        </div>
+        <div class="card accent-a">
+          <h3>Binary Search di Informatika</h3>
+          <p>Mencari data di antara <b>n</b> data terurut membutuhkan sekitar <span class="math">log<sub>2</sub> n</span> langkah, karena setiap langkah membagi data menjadi dua. Algoritma cepat seperti ini punya kompleksitas <b>O(log n)</b>.</p>
+          <div class="widget">
+            <div class="wtitle">Simulator Langkah Binary Search</div>
+            <div class="fieldrow">
+              <label style="margin:0">Jumlah data n =</label>
+              <input type="number" id="binIn" value="1000" min="2" max="1000000000" step="1">
+              <button class="btn sm" id="binGo">Hitung</button>
+            </div>
+            <div class="wout" id="binOut">—</div>
+          </div>
+        </div>
+        <div class="card tint">
+          <h3>Contoh Penerapan Lainnya</h3>
+          <div class="chips">
+            <span class="chip" style="cursor:default">Penanggalan karbon-14 (arkeologi)</span>
+            <span class="chip" style="cursor:default">Magnitudo bintang (astronomi)</span>
+            <span class="chip" style="cursor:default">Oktaf & nada musik</span>
+            <span class="chip" style="cursor:default">Skala intensitas suara</span>
+            <span class="chip" style="cursor:default">Kompresi data</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 12: CONTOH SOAL ================= -->
+<section class="slide" data-title="Contoh Soal (Mudah→HOTS)">
+  <div class="inner">
+    <span class="kicker">Contoh Soal & Pembahasan</span>
+    <h2>Dari Mudah sampai HOTS</h2>
+    <div class="card tint">
+      <h3>Strategi Menyelesaikan Soal Logaritma</h3>
+      <div class="chips">
+        <span class="chip" style="cursor:default"><b>1.</b>&nbsp; Gabungkan jumlah/selisih (sifat 5–6)</span>
+        <span class="chip" style="cursor:default"><b>2.</b>&nbsp; Turunkan pangkat (sifat 7)</span>
+        <span class="chip" style="cursor:default"><b>3.</b>&nbsp; Samakan basis (sifat 8–9)</span>
+        <span class="chip" style="cursor:default"><b>4.</b>&nbsp; Cek syarat numerus &gt; 0</span>
+        <span class="chip" style="cursor:default"><b>5.</b>&nbsp; Interpretasikan hasilnya</span>
+      </div>
+    </div>
+    <div class="tabs" id="contohTabs">
+      <button class="tabbtn on" data-t="mudah">Mudah</button>
+      <button class="tabbtn" data-t="sedang">Sedang</button>
+      <button class="tabbtn" data-t="hots">HOTS</button>
+    </div>
+    <div class="tabpane on" id="pane-mudah">
+      <div class="card accent-b">
+        <span class="tag mudah">Contoh 1 — Mudah</span>
+        <p>Hitunglah nilai dari <span class="math"><b><sup>3</sup>log 81</b></span>.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p>Ubah 81 menjadi pangkat dari 3: 81 = 3<sup>4</sup>.</p>
+          <p class="math"><sup>3</sup>log 81 = <sup>3</sup>log 3<sup>4</sup> = 4 &nbsp;(Sifat 3)</p>
+        </div>
+      </div>
+      <div class="card accent-b">
+        <span class="tag mudah">Contoh 2 — Mudah</span>
+        <p>Hitunglah <span class="math"><b><sup>2</sup>log 8 + <sup>2</sup>log 4</b></span>.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p>Karena basisnya sama, gunakan sifat penjumlahan (sifat 5):</p>
+          <p class="math"><sup>2</sup>log 8 + <sup>2</sup>log 4 = <sup>2</sup>log (8 × 4) = <sup>2</sup>log 32 = 5</p>
+          <p>Cek: 2<sup>5</sup> = 32 ✓. Bisa juga dihitung terpisah: 3 + 2 = 5.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tabpane" id="pane-sedang">
+      <div class="card accent-t">
+        <span class="tag sedang">Contoh 3 — Sedang</span>
+        <p>Sederhanakan <span class="math"><b><sup>2</sup>log 48 − <sup>2</sup>log 3</b></span>.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p class="math"><sup>2</sup>log 48 − <sup>2</sup>log 3 = <sup>2</sup>log (<span class="frac"><span class="fn">48</span><span class="fd">3</span></span>) = <sup>2</sup>log 16 = 4 &nbsp;(sifat 6 lalu sifat 3)</p>
+          <p>Cek: 2<sup>4</sup> = 16 ✓</p>
+        </div>
+      </div>
+      <div class="card accent-t">
+        <span class="tag sedang">Contoh 4 — Sedang</span>
+        <p>Diketahui <span class="math"><b><sup>2</sup>log 3 = p</b></span> dan <span class="math"><b><sup>2</sup>log 5 = q</b></span>. Nyatakan <span class="math"><b><sup>6</sup>log 30</b></span> dalam p dan q.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p>Uraikan 30 dan 6 ke faktor prima: 30 = 2 · 3 · 5 dan 6 = 2 · 3.</p>
+          <p class="math"><sup>2</sup>log 30 = <sup>2</sup>log 2 + <sup>2</sup>log 3 + <sup>2</sup>log 5 = 1 + p + q</p>
+          <p class="math"><sup>2</sup>log 6 = 1 + p</p>
+          <p>Dengan sifat 8 (pergantian basis ke 2):</p>
+          <p class="math"><sup>6</sup>log 30 = <span class="frac"><span class="fn"><sup>2</sup>log 30</span><span class="fd"><sup>2</sup>log 6</span></span> = <b><span class="frac"><span class="fn">1 + p + q</span><span class="fd">1 + p</span></span></b></p>
+        </div>
+      </div>
+    </div>
+    <div class="tabpane" id="pane-hots">
+      <div class="card accent-r">
+        <span class="tag hots">Contoh 5 — HOTS (Persamaan + Pemeriksaan Domain)</span>
+        <p>Tentukan semua nilai x yang memenuhi <span class="math"><b><sup>2</sup>log (x<sup>2</sup> − 2x) = 3</b></span>.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p><b>Langkah 1 —</b> Dari definisi logaritma: x<sup>2</sup> − 2x = 2<sup>3</sup> = 8.</p>
+          <p><b>Langkah 2 —</b> Susun persamaan kuadrat: x<sup>2</sup> − 2x − 8 = 0 → (x − 4)(x + 2) = 0 → x = 4 atau x = −2.</p>
+          <p><b>Langkah 3 — Pemeriksaan numerus</b> (inilah pembeda soal HOTS!): numerus harus &gt; 0.</p>
+          <ul>
+            <li>x = 4 → numerus = 16 − 8 = 8 &gt; 0 ✓ memenuhi</li>
+            <li>x = −2 → numerus = 4 + 4 = 8 &gt; 0 ✓ <b>memenuhi juga!</b></li>
+          </ul>
+          <p><b>Jawaban: x = 4 atau x = −2.</b> Banyak siswa menjawab hanya x = 4 karena menganggap x harus positif — padahal yang harus positif adalah <i>numerus</i>, bukan x.</p>
+        </div>
+      </div>
+      <div class="card accent-r">
+        <span class="tag hots">Contoh 6 — HOTS (Banyaknya Digit)</span>
+        <p>Jika log 3 = 0,4771, tentukan <b>banyaknya digit</b> dari bilangan 3<sup>50</sup>.</p>
+        <button class="btn ghost sm toggle-bahas">Tampilkan Pembahasan</button>
+        <div class="bahas">
+          <h4>Pembahasan</h4>
+          <p><b>Langkah 1 —</b> Ambil logaritma kedua ruas (sifat 7):</p>
+          <p class="math">log 3<sup>50</sup> = 50 · log 3 = 50 × 0,4771 = 23,855</p>
+          <p><b>Langkah 2 —</b> Berarti 3<sup>50</sup> = 10<sup>23,855</sup> = 10<sup>0,855</sup> × 10<sup>23</sup>, yaitu bilangan antara 10<sup>23</sup> dan 10<sup>24</sup>.</p>
+          <p><b>Langkah 3 —</b> Bilangan yang berada di antara 10<sup>23</sup> dan 10<sup>24</sup> memiliki <b>24 digit</b> (bagian bulat + 1).</p>
+          <p><b>Jawaban: 24 digit.</b> Trik umum: banyaknya digit = ⌊log N⌋ + 1.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 13-15: LATIHAN PER MATERI (diisi JS) ================= -->
+<section class="slide" data-title="Latihan 1 · Pengertian">
+  <div class="inner">
+    <span class="kicker">Latihan Mandiri 1 dari 3</span>
+    <h2>Latihan: Pengertian & Notasi Dasar</h2>
+    <p class="sub">5 soal. Ketik jawabanmu di kotak isian, tekan <b>Cek Jawaban</b>, lalu pelajari pembahasannya. Tulis −4 untuk negatif dan 2,5 untuk desimal.</p>
+    <div id="latihan1"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Latihan 2 · Sifat-sifat">
+  <div class="inner">
+    <span class="kicker">Latihan Mandiri 2 dari 3</span>
+    <h2>Latihan: Sifat-Sifat Logaritma</h2>
+    <p class="sub">5 soal penerapan sifat 1–9. Gunakan strategi: gabungkan dulu, lalu pangkatkan, lalu samakan basis.</p>
+    <div id="latihan2"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Latihan 3 · Penerapan">
+  <div class="inner">
+    <span class="kicker">Latihan Mandiri 3 dari 3</span>
+    <h2>Latihan: Penerapan Logaritma</h2>
+    <p class="sub">5 soal dunia nyata: gempa, pH, bunga majemuk, desibel, dan pertumbuhan bakteri.</p>
+    <div id="latihan3"></div>
+  </div>
+</section>
+<!-- ================= SLIDE 16: KUIS - PENGATURAN ================= -->
+<section class="slide" data-title="Kuis · Pengaturan">
+  <div class="inner">
+    <span class="kicker">Kuis Kelas — 20 Soal Pilihan Ganda</span>
+    <h2>Pengaturan Kuis</h2>
+    <div class="grid2c">
+      <div class="card accent-b">
+        <h3>Atur Waktu Pengerjaan (oleh Tutor)</h3>
+        <div class="timer-input">
+          <label style="margin:0">Menit</label>
+          <input type="number" id="qMin" value="10" min="0" max="180" step="1">
+          <label style="margin:0">Detik</label>
+          <input type="number" id="qSec" value="0" min="0" max="59" step="1">
+        </div>
+        <div class="chips">
+          <button class="chip" data-min="5">5 menit</button>
+          <button class="chip" data-min="10">10 menit</button>
+          <button class="chip" data-min="15">15 menit</button>
+          <button class="chip" data-min="20">20 menit</button>
+        </div>
+        <div class="fb" id="qTimeFb"></div>
+        <p class="hint">Saat kuis berjalan tersedia tombol <b>+15 detik</b> jika waktu hampir habis. Jika waktu habis, kunci jawaban &amp; pembahasan langsung ditampilkan.</p>
+      </div>
+      <div class="card accent-t">
+        <h3>Siswa Peserta</h3>
+        <div class="chips" id="quizStudents"></div>
+        <p class="hint">Daftar diambil dari slide Cover. Jumlah siswa bisa diatur 1–4 di Cover (tombol − / +).</p>
+        <h3>Alur Kuis</h3>
+        <ul>
+          <li>Tiap soal: <b>tiap siswa menekan tombol jawaban</b> A/B/C/D di papan siswa.</li>
+          <li>Tekan <b>Simpan Jawaban</b> → jawaban terkunci, konfirmasi (benar/salah tiap siswa) + pembahasan soal itu langsung tampil.</li>
+          <li>Waktu habis atau semua soal selesai → tombol <b>Akhiri Kuis</b> muncul → hasil tiap siswa ditampilkan.</li>
+        </ul>
+        <button class="btn big" id="btnStartQuiz">Mulai Kuis ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 17: KUIS - PENGERJAAN ================= -->
+<section class="slide" data-title="Kuis · Pengerjaan">
+  <div class="inner">
+    <div class="quiz-head">
+      <div class="qh-left">
+        <div>
+          <span class="muted">Sisa waktu</span>
+          <div class="timer" id="timerDisp">--:--</div>
+        </div>
+        <button class="btn ghost sm" id="btnAdd15">+15 detik</button>
+        <div class="qprog" id="qProg">Soal — / 20</div>
+      </div>
+      <div class="qh-left">
+        <button class="btn danger sm" id="btnEndQuizEarly" style="display:none">Akhiri Kuis</button>
+      </div>
+    </div>
+    <div class="banner" id="quizBanner"></div>
+    <div class="qdots" id="qDots"></div>
+    <div id="qCard"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="btnPrevQ">◀ Soal Sebelumnya</button>
+      <button class="btn ghost" id="btnNextQ">Soal Berikutnya ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 18: KUIS - PEMBAHASAN LENGKAP ================= -->
+<section class="slide" data-title="Kuis · Pembahasan Lengkap">
+  <div class="inner">
+    <span class="kicker">Konfirmasi Jawaban & Pembahasan</span>
+    <h2>Pembahasan Lengkap 20 Soal</h2>
+    <p class="sub">Buka tiap soal untuk melihat kunci jawaban, jawaban tiap siswa, dan pembahasannya.</p>
+    <div id="reviewWrap"><div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b>, atur waktu, dan mulai kuis.</div></div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 19: HASIL KUIS ================= -->
+<section class="slide" data-title="Hasil Kuis Siswa">
+  <div class="inner">
+    <span class="kicker">Laporan Hasil</span>
+    <h2>Hasil Pengerjaan Siswa</h2>
+    <div id="hasilWrap"><div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b> untuk memulai.</div></div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 20: KESIMPULAN ================= -->
+<section class="slide" data-title="Kesimpulan">
+  <div class="inner">
+    <span class="kicker">Kesimpulan</span>
+    <h2>Yang Wajib Dibawa Pulang</h2>
+    <div class="grid2">
+      <div class="card accent-b">
+        <h3>1 · Pengertian</h3>
+        <p>Logaritma adalah <b>invers eksponen</b>: <span class="math"><sup>a</sup>log b = x ⇔ a<sup>x</sup> = b</span>, dengan syarat a &gt; 0, a ≠ 1, dan b &gt; 0. Tiga penyusunnya: <b>basis</b>, <b>numerus</b>, dan <b>hasil logaritma</b>.</p>
+      </div>
+      <div class="card accent-b">
+        <h3>2 · Sifat-Sifat Kunci</h3>
+        <p class="math"><sup>a</sup>log x + <sup>a</sup>log y = <sup>a</sup>log (xy)</p>
+        <p class="math"><sup>a</sup>log x − <sup>a</sup>log y = <sup>a</sup>log (x/y) &nbsp;·&nbsp; <sup>a</sup>log x<sup>m</sup> = m·<sup>a</sup>log x</p>
+        <p class="math"><sup>m</sup>log x = <span class="frac"><span class="fn"><sup>n</sup>log x</span><span class="fd"><sup>n</sup>log m</span></span> &nbsp;·&nbsp; <sup>a</sup>log x · <sup>x</sup>log y = <sup>a</sup>log y</p>
+      </div>
+      <div class="card accent-t">
+        <h3>3 · Penerapan</h3>
+        <p>Skala Richter (gempa), pH (kimia), desibel (akustik), bunga majemuk &amp; "Aturan 72" (keuangan), pertumbuhan bakteri (biologi), dan O(log n) (informatika). Logaritma memampatkan bilangan raksasa menjadi angka yang mudah dibaca.</p>
+      </div>
+      <div class="card accent-t">
+        <h3>4 · Strategi HOTS</h3>
+        <ol>
+          <li>Sederhanakan dengan sifat 5–7 terlebih dahulu.</li>
+          <li>Samakan basis dengan sifat 8–9.</li>
+          <li><b>Selalu cek syarat numerus &gt; 0</b> — solusi yang gagal syarat harus dibuang.</li>
+          <li>Banyaknya digit N = ⌊log N⌋ + 1.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="card tint center">
+      <p style="font-size:1.1rem"><b>Kata kunci hari ini:</b></p>
+      <div class="chips" style="justify-content:center">
+        <span class="chip" style="cursor:default">invers eksponen</span>
+        <span class="chip" style="cursor:default">basis & numerus</span>
+        <span class="chip" style="cursor:default">9 sifat logaritma</span>
+        <span class="chip" style="cursor:default">pergantian basis</span>
+        <span class="chip" style="cursor:default">pemeriksaan domain</span>
+        <span class="chip" style="cursor:default">banyaknya digit</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 21: REFLEKSI ================= -->
+<section class="slide" data-title="Refleksi">
+  <div class="inner">
+    <span class="kicker">Refleksi</span>
+    <h2>Refleksi 3 – 2 – 1</h2>
+    <p class="sub">Tulis jawabanmu di kotak berikut (bisa diisi bersama-sama oleh semua siswa), lalu pilih tingkat pemahamanmu.</p>
+    <div class="grid3">
+      <div class="card accent-b">
+        <h3>3 hal yang saya pelajari</h3>
+        <textarea placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+      </div>
+      <div class="card accent-t">
+        <h3>2 hal yang paling menarik</h3>
+        <textarea placeholder="1. ...&#10;2. ..."></textarea>
+      </div>
+      <div class="card accent-r">
+        <h3>1 pertanyaan yang masih mengganjal</h3>
+        <textarea placeholder="Saya masih ingin tahu tentang ..."></textarea>
+      </div>
+    </div>
+    <div class="card center">
+      <h3>Seberapa paham kamu hari ini?</h3>
+      <div class="rate" id="rateBtns" style="justify-content:center">
+        <button class="chip" data-r="1">1</button>
+        <button class="chip" data-r="2">2</button>
+        <button class="chip" data-r="3">3</button>
+        <button class="chip" data-r="4">4</button>
+        <button class="chip" data-r="5">5</button>
+      </div>
+      <div class="fb" id="rateFb"></div>
+      <p class="hint">Skala: 1 = masih bingung, 3 = cukup paham, 5 = paham dan siap soal HOTS.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SLIDE 22: PENUTUP ================= -->
+<section class="slide" data-title="Thank You for Today">
+  <div class="inner cover center">
+    <span class="kicker rise">Penutup</span>
+    <h1 class="rise d1" style="font-size:clamp(2.2rem,6vw,3.6rem)">Thank You for Today!</h1>
+    <p class="sub rise d2">Terima kasih sudah belajar logaritma dengan sungguh-sungguh.<br>Sampai jumpa di materi berikutnya!</p>
+    <div class="card cover-card rise d3 center">
+      <h3 style="margin-top:0">Peserta Hari Ini</h3>
+      <div class="chips" id="thanksStudents" style="justify-content:center"></div>
+      <hr class="divider">
+      <p style="font-style:italic;color:var(--ink2)">"Setiap pangkat punya pasangan — dan pasangannya bernama logaritma."</p>
+      <button class="btn ghost sm" id="btnBackCover">← Kembali ke Cover</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NAVIGASI GLOBAL ================= -->
+<div id="progress"></div>
+<button id="menuBtn" aria-label="Daftar slide">☰</button>
+<button id="fsBtn" aria-label="Layar penuh">⛶</button>
+<div id="counter">1 / 1</div>
+<div class="navbtns">
+  <button class="nbtn" id="btnPrev" aria-label="Slide sebelumnya">◀</button>
+  <button class="nbtn" id="btnNext" aria-label="Slide berikutnya">▶</button>
+</div>
+<div id="menu">
+  <div class="menu-card">
+    <h3 style="margin-top:0">Daftar Slide</h3>
+    <div id="menuList"></div>
+    <button class="btn ghost sm" id="menuClose" style="margin-top:10px">Tutup</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============ UTIL ============ */
+function L(n, b){ return "<sup>" + n + "</sup>log " + b; }
+function F(a, b){ return "<span class=\"frac\"><span class=\"fn\">" + a + "</span><span class=\"fd\">" + b + "</span></span>"; }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ============ DATA LATIHAN (5 soal per materi) ============ */
+const LAT1 = [
+  { q: "Nilai dari " + L(2,16) + " adalah …",
+    acc: ["4"], b: "16 = 2<sup>4</sup>, sehingga " + L(2,16) + " = 4. Ingat definisi: <i>2 pangkat berapa = 16?</i>" },
+  { q: "Nilai dari " + L(3,27) + " adalah …",
+    acc: ["3"], b: "27 = 3<sup>3</sup>, sehingga " + L(3,27) + " = 3." },
+  { q: "Nilai dari " + L(5,"(1/25)") + " adalah … <span class='muted'>(jawaban boleh negatif)</span>",
+    acc: ["-2"], b: "1/25 = 1/5<sup>2</sup> = 5<sup>−2</sup>, sehingga " + L(5,"(1/25)") + " = −2. (Sifat 4: " + L(5,"(1/25)") + " = −" + L(5,25) + ")" },
+  { q: "Nilai dari <b>log 1000</b> (tanpa basis) adalah …",
+    acc: ["3"], b: "Tanpa basis berarti basis 10. 1000 = 10<sup>3</sup>, jadi log 1000 = 3." },
+  { q: "Jika " + L(2,"x") + " = 5, maka nilai x = …",
+    acc: ["32"], b: L(2,"x") + " = 5 ⇔ 2<sup>5</sup> = x ⇔ x = 32. Inilah arah kebalikan: dari logaritma kembali ke eksponen." }
+];
+
+const LAT2 = [
+  { q: "Hasil dari " + L(2,4) + " + " + L(2,8) + " adalah …",
+    acc: ["5"], b: L(2,4) + " + " + L(2,8) + " = " + L(2,"(4×8)") + " = " + L(2,32) + " = 5 (sifat 5). Cek terpisah: 2 + 3 = 5." },
+  { q: "Hasil dari " + L(2,40) + " − " + L(2,5) + " adalah …",
+    acc: ["3"], b: L(2,40) + " − " + L(2,5) + " = " + L(2,"(40/5)") + " = " + L(2,8) + " = 3 (sifat 6)." },
+  { q: "Hasil dari " + L(2,5) + " × " + L(5,8) + " adalah …",
+    acc: ["3"], b: "Gunakan sifat rantai (sifat 9): " + L(2,5) + " × " + L(5,8) + " = " + L(2,8) + " = 3. Basis 2 \"bertemu\" dengan numerus 5 di log kedua." },
+  { q: "Nilai dari " + L(4,32) + " adalah … <span class='muted'>(boleh ditulis pecahan seperti 5/2 atau desimal)</span>",
+    acc: ["2.5","5/2"], b: "Samakan basis: 32 = 2<sup>5</sup> dan 4 = 2<sup>2</sup>, sehingga " + L(4,32) + " = " + F(L(2,32), L(2,4)) + " = " + F(5,2) + " = 2,5 (sifat 8)." },
+  { q: "Jika " + L(2,3) + " = a dan " + L(2,5) + " = b, maka " + L(2,90) + " = … <span class='muted'>(jawab dalam a dan b, contoh: 2a+b)</span>",
+    acc: ["1+2a+b","2a+b+1","1+2a+b ","2a+1+b","1+2a+b"], b: "Uraikan ke faktor prima: 90 = 2 · 3<sup>2</sup> · 5. Maka " + L(2,90) + " = " + L(2,2) + " + 2·" + L(2,3) + " + " + L(2,5) + " = 1 + 2a + b." }
+];
+
+const LAT3 = [
+  { q: "Gempa A berkekuatan magnitude 5 dan gempa B magnitude 7. Energi gempa B berapa <b>kali lipat</b> energi gempa A? <span class='muted'>(rumus rasio energi = 10<sup>1,5·ΔM</sup>)</span>",
+    acc: ["1000"], b: "ΔM = 7 − 5 = 2. Rasio energi = 10<sup>1,5 × 2</sup> = 10<sup>3</sup> = <b>1.000 kali</b>." },
+  { q: "Sebuah larutan memiliki konsentrasi [H<sup>+</sup>] = 10<sup>−3</sup> mol/liter. Berapa pH larutan tersebut?",
+    acc: ["3"], b: "pH = −log [H<sup>+</sup>] = −log 10<sup>−3</sup> = −(−3) = 3. Larutan bersifat <b>asam</b>." },
+  { q: "Tabungan diberi bunga majemuk 10% per tahun. Berapa <b>tahun</b> dibutuhkan agar saldo menjadi 2 kali lipat? <span class='muted'>(t ≈ 7,3 — boleh jawab 7,2 / 7,3 dari aturan 72)</span>",
+    acc: ["7.3","7.2","7.27","7.25"], range: [7.0, 7.5], b: "t = ln 2 / ln 1,1 ≈ 7,27 tahun. Cara cepat Aturan 72: t ≈ 72/10 = 7,2 tahun. Keduanya sekitar <b>7,3 tahun</b>." },
+  { q: "Intensitas suara sebuah konser adalah 10<sup>12</sup> kali ambang pendengaran (I<sub>0</sub>). Berapa <b>desibel</b> suara konser tersebut? <span class='muted'>(β = 10 · log (I/I₀))</span>",
+    acc: ["120"], b: "β = 10 · log (10<sup>12</sup> · I<sub>0</sub> / I<sub>0</sub>) = 10 · log 10<sup>12</sup> = 10 × 12 = <b>120 dB</b> — batas ambang nyeri telinga manusia." },
+  { q: "Bakteri berkembang biak menjadi dua kali lipat setiap jam. Jika awalnya ada 1.000 bakteri, berapa <b>jam</b> sampai jumlahnya 32.000?",
+    acc: ["5"], b: "2<sup>t</sup> = 32.000/1.000 = 32 = 2<sup>5</sup>, sehingga t = " + L(2,32) + " = <b>5 jam</b>." }
+];
+
+/* ============ DATA KUIS: 20 SOAL PILIHAN GANDA ============ */
+const KUIS = [
+  { t: "Nilai dari " + L(2,8) + " adalah …", o: ["2","3","4","8"], k: 1, lvl: "mudah",
+    b: "8 = 2<sup>3</sup>, sehingga " + L(2,8) + " = 3." },
+  { t: "Nilai dari " + L(5,625) + " adalah …", o: ["3","5","4","125"], k: 2, lvl: "mudah",
+    b: "625 = 5<sup>4</sup>, sehingga " + L(5,625) + " = 4." },
+  { t: "Nilai dari " + L(3,1) + " adalah …", o: ["0","1","3","−1"], k: 0, lvl: "mudah",
+    b: "3<sup>0</sup> = 1, sehingga " + L(3,1) + " = 0 (sifat 1: logaritma dari 1 selalu nol)." },
+  { t: "Nilai dari " + L(2,"(1/8)") + " adalah …", o: ["3","−2","−3","1/8"], k: 2, lvl: "mudah",
+    b: "1/8 = 2<sup>−3</sup>, sehingga " + L(2,"(1/8)") + " = −3 (sifat 4)." },
+  { t: "Jika " + L(4,"x") + " = 3, maka x = …", o: ["12","27","81","64"], k: 3, lvl: "mudah",
+    b: L(4,"x") + " = 3 ⇔ 4<sup>3</sup> = x ⇔ x = 64." },
+  { t: "Nilai dari <b>log 0,001</b> adalah …", o: ["−3","3","−2","0,001"], k: 0, lvl: "mudah",
+    b: "Basis 10: 0,001 = 10<sup>−3</sup>, jadi log 0,001 = −3." },
+  { t: "Hasil dari " + L(2,5) + " + " + L(2,6) + " adalah …", o: [L(2,11), L(2,30), L(2,1), L(2,56)], k: 1, lvl: "sedang",
+    b: "Sifat 5: jumlah dua log berbasis sama = log hasil kali → " + L(2,5) + " + " + L(2,6) + " = " + L(2,"(5×6)") + " = " + L(2,30) + ". Hati-hati: numerus TIDAK dijumlahkan." },
+  { t: "Hasil dari " + L(2,48) + " − " + L(2,3) + " adalah …", o: [L(2,45), L(2,16), "16","4"], k: 3, lvl: "sedang",
+    b: L(2,48) + " − " + L(2,3) + " = " + L(2,"(48/3)") + " = " + L(2,16) + " = 4 (sifat 6 lalu sifat 3)." },
+  { t: "Hasil dari " + L(3,9) + " × " + L(9,27) + " adalah …", o: ["2","3","6","4,5"], k: 1, lvl: "sedang",
+    b: L(3,9) + " = 2 dan " + L(9,27) + " = " + F(L(3,27), L(3,9)) + " = " + F(3,2) + ". Jadi hasilnya 2 × " + F(3,2) + " = 3." },
+  { t: "Jika " + L(2,3) + " = a dan " + L(2,5) + " = b, maka " + L(2,15) + " = …", o: ["a + b","a × b","a − b","a / b"], k: 0, lvl: "sedang",
+    b: "15 = 3 × 5, sehingga " + L(2,15) + " = " + L(2,3) + " + " + L(2,5) + " = a + b (sifat 5)." },
+  { t: "Nilai dari " + L(4,8) + " adalah …", o: [F(2,3), "3", F(3,2), "2"], k: 2, lvl: "sedang",
+    b: "8 = 2<sup>3</sup> dan 4 = 2<sup>2</sup>, sehingga " + L(4,8) + " = " + F(3,2) + " = 1,5 (sifat 8)." },
+  { t: "Hasil dari " + L(5,2) + " × " + L(2,125) + " adalah …", o: ["2","5","10","3"], k: 3, lvl: "sedang",
+    b: "Sifat rantai (9): " + L(5,2) + " × " + L(2,125) + " = " + L(5,125) + " = 3, karena 5<sup>3</sup> = 125." },
+  { t: "Jika log 2 = 0,3010, maka " + L(2,5) + " ≈ …", o: ["1,32","2,32","3,32","5,12"], k: 1, lvl: "sedang",
+    b: "Pergantian basis ke 10: " + L(2,5) + " = log 5 / log 2 = 0,6990 / 0,3010 ≈ 2,32. (log 5 = log 10 − log 2 = 1 − 0,3010.)" },
+  { t: "Jika " + L(2,"(2x + 4)") + " = 5, maka x = …", o: ["10","12","14","16"], k: 2, lvl: "sulit",
+    b: "2x + 4 = 2<sup>5</sup> = 32 → 2x = 28 → x = 14. Cek numerus: 2(14) + 4 = 32 > 0 ✓" },
+  { t: "Agar " + L(2,"(x − 2)") + " terdefinisi, syarat nilai x adalah …", o: ["x > 2","x ≥ 2","x < 2","x > 0"], k: 0, lvl: "sulit",
+    b: "Numerator harus positif: x − 2 > 0 → x > 2. Ingat syarat b > 0 dari definisi logaritma." },
+  { t: "Himpunan penyelesaian dari " + L(2,"x<sup>2</sup>") + " = 6 adalah …", o: ["x = 8 saja","x = −8 saja","x = 64","x = 8 atau x = −8"], k: 3, lvl: "sulit",
+    b: "x<sup>2</sup> = 2<sup>6</sup> = 64 → x = 8 atau x = −8. Keduanya valid karena numerus x<sup>2</sup> = 64 > 0. Jangan lupa solusi negatif!" },
+  { t: "Gempa A magnitude 4 dan gempa B magnitude 6. Energi gempa B dibanding gempa A adalah …", o: ["20 kali","100 kali","1.000 kali","10.000 kali"], k: 2, lvl: "hots",
+    b: "Rasio energi = 10<sup>1,5×ΔM</sup> = 10<sup>1,5×2</sup> = 10<sup>3</sup> = 1.000 kali. Selisih 2 magnitudo terdengar kecil, tetapi energinya 1.000×!" },
+  { t: "Jika log 2 = 0,3010, banyaknya digit dari 2<sup>100</sup> adalah …", o: ["30","31","32","100"], k: 1, lvl: "hots",
+    b: "log 2<sup>100</sup> = 100 × 0,3010 = 30,10. Banyaknya digit = ⌊30,10⌋ + 1 = 31 digit (bilangan antara 10<sup>30</sup> dan 10<sup>31</sup>)." },
+  { t: "Solusi persamaan " + L(2,"(x − 1)") + " + " + L(2,"(x + 3)") + " = 5 adalah …", o: ["x = 5","x = −7","x = 5 atau x = −7","x = 3"], k: 0, lvl: "hots",
+    b: "(x−1)(x+3) = 2<sup>5</sup> = 32 → x<sup>2</sup> + 2x − 35 = 0 → (x + 7)(x − 5) = 0 → x = 5 atau x = −7. Cek syarat: x − 1 > 0 dan x + 3 > 0 → x > 1, jadi hanya <b>x = 5</b> yang memenuhi. x = −7 dibuang!" },
+  { t: "Saldo tabungan berlipat dua setiap 9 tahun. Agar menjadi <b>8 kali lipat</b>, waktu yang dibutuhkan adalah …", o: ["18 tahun","24 tahun","27 tahun","36 tahun"], k: 1, lvl: "hots",
+    b: "8 = 2<sup>3</sup> berarti harus 3 kali proses pelipatan ganda: 3 × 9 = 27 tahun. Secara formal: 2<sup>t/9</sup> = 8 → t/9 = " + L(2,8) + " = 3." }
+];
+</script>
+<script>
+"use strict";
+/* ================= STATE ================= */
+const state = {
+  slideIdx: 0,
+  count: 2,
+  names: ["", ""],
+  quiz: null   // {students, qs:[{picks,saved}], qi, remaining, total, timerId, running, ended, finished}
+};
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const LETTERS = ["A","B","C","D"];
+
+/* ================= NAVIGASI SLIDE ================= */
+const slides = $$(".slide");
+const menuList = $("#menuList");
+
+function buildMenu(){
+  menuList.innerHTML = slides.map((s, i) =>
+    '<button class="mitem" data-i="' + i + '"><span class="mi">' + String(i+1).padStart(2,"0") + '</span><span>' + esc(s.dataset.title || "Slide") + '</span></button>'
+  ).join("");
+}
+function goTo(i){
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  state.slideIdx = i;
+  slides.forEach((s, k) => {
+    s.classList.toggle("active", k === i);
+    s.setAttribute("aria-hidden", k === i ? "false" : "true");
+  });
+  $("#progress").style.width = (100 * (i + 1) / slides.length) + "%";
+  $("#counter").textContent = (i + 1) + " / " + slides.length;
+  $("#btnPrev").disabled = i === 0;
+  $("#btnNext").disabled = i === slides.length - 1;
+  $$("#menuList .mitem").forEach(b => b.classList.toggle("cur", +b.dataset.i === i));
+  $("#menu").classList.remove("open");
+  renderQuizStudents();
+}
+function goToTitle(t){
+  const i = slides.findIndex(s => s.dataset.title === t);
+  if (i >= 0) goTo(i);
+}
+$("#btnPrev").onclick = () => goTo(state.slideIdx - 1);
+$("#btnNext").onclick = () => goTo(state.slideIdx + 1);
+$("#menuBtn").onclick = () => $("#menu").classList.add("open");
+$("#menuClose").onclick = () => $("#menu").classList.remove("open");
+$("#menuList").addEventListener("click", e => {
+  const b = e.target.closest(".mitem");
+  if (b) goTo(+b.dataset.i);
+});
+$("#fsBtn").onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
+};
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") goTo(state.slideIdx + 1);
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") goTo(state.slideIdx - 1);
+  else if (e.key === "Home") goTo(0);
+  else if (e.key === "End") goTo(slides.length - 1);
+});
+let touchX = null;
+document.addEventListener("touchstart", e => { touchX = e.changedTouches[0].clientX; }, {passive:true});
+document.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 70) goTo(state.slideIdx + (dx < 0 ? 1 : -1));
+  touchX = null;
+}, {passive:true});
+
+/* ================= COVER: INPUT SISWA 1-4 ================= */
+function renderStuInputs(){
+  $("#stuCount").textContent = state.count;
+  const box = $("#stuInputs");
+  box.innerHTML = "";
+  for (let i = 0; i < state.count; i++){
+    const wrap = document.createElement("div");
+    wrap.innerHTML = '<label>Nama Siswa ' + (i+1) + '</label>';
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "Siswa " + (i+1);
+    inp.value = state.names[i] || "";
+    inp.maxLength = 25;
+    inp.addEventListener("input", () => { state.names[i] = inp.value; });
+    wrap.appendChild(inp);
+    box.appendChild(wrap);
+  }
+  renderThanksStudents();
+}
+$("#stuMinus").onclick = () => { if (state.count > 1){ state.count--; renderStuInputs(); } };
+$("#stuPlus").onclick = () => { if (state.count < 4){ state.count++; renderStuInputs(); } };
+$("#goStart").onclick = () => goTo(1);
+function stuName(i){ return (state.names[i] || "").trim() || ("Siswa " + (i+1)); }
+function renderThanksStudents(){
+  $("#thanksStudents").innerHTML = Array.from({length: state.count}, (_, i) =>
+    '<span class="chip" style="cursor:default">' + esc(stuName(i)) + '</span>').join("");
+}
+$("#btnBackCover").onclick = () => goTo(0);
+
+/* ================= APERSEPSI: TANTANGAN ================= */
+$("#apercepBtns").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  const fb = $("#apercepFb");
+  if (b.dataset.a === "1"){
+    fb.className = "fb ok";
+    fb.textContent = "Benar! ✓ 2^20 = 1.048.576 — karena virus berlipat dua setiap jam, jumlahnya 2^t. Pertanyaan \"2 pangkat berapa\" itulah logaritma: 2log 1.048.576 = 20.";
+  } else {
+    fb.className = "fb no";
+    fb.textContent = "Belum tepat. Coba hitung mundur: setiap jam jumlahnya dikali 2. 2^20 = 1.048.576, jadi butuh 20 jam.";
+  }
+});
+
+/* ================= WIDGET PENERAPAN ================= */
+function fmtNum(x){
+  return x.toLocaleString("id-ID", {maximumFractionDigits: 2});
+}
+function runRichter(d){
+  const r = Math.pow(10, 1.5 * d);
+  $("#richterOut").innerHTML = "Energi gempa lebih besar ≈ <b>10<sup>1,5×" + String(d).replace(".",",") + "</sup> = " + fmtNum(r) + " kali</b>";
+}
+$("#richterGo").onclick = () => runRichter(parseFloat($("#richterIn").value) || 0);
+document.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+  $("#richterIn").value = b.dataset.r; runRichter(parseFloat(b.dataset.r));
+}));
+
+function runPh(k){
+  const ph = k;
+  let ket = "asam kuat";
+  if (ph > 6 && ph < 8) ket = "netral";
+  else if (ph >= 8) ket = "basa";
+  else ket = "asam";
+  $("#phOut").innerHTML = "pH = −log 10<sup>−" + ph + "</sup> = <b>" + ph + "</b> → larutan bersifat <b>" + ket + "</b>";
+}
+$("#phGo").onclick = () => runPh(parseInt($("#phIn").value, 10) || 0);
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  $("#phIn").value = b.dataset.k; runPh(parseInt(b.dataset.k, 10));
+}));
+
+function runBunga(r){
+  const rr = r / 100;
+  const t = Math.log(2) / Math.log(1 + rr);
+  $("#bungaOut").innerHTML = "t = ln 2 / ln " + String(1+rr).replace(".",",") + " ≈ <b>" + t.toFixed(1).replace(".", ",") + " tahun</b> &nbsp;(Aturan 72: ≈ " + (72/r).toFixed(1).replace(".", ",") + " tahun)";
+}
+$("#bungaGo").onclick = () => runBunga(parseFloat($("#bungaIn").value) || 1);
+document.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => {
+  $("#bungaIn").value = b.dataset.b; runBunga(parseFloat(b.dataset.b));
+}));
+
+function runBin(n){
+  const steps = Math.ceil(Math.log2(n + 1));
+  $("#binOut").innerHTML = "Maksimal <b>" + steps + " langkah</b> (≈ log<sub>2</sub> " + n.toLocaleString("id-ID") + ") — dari " + n.toLocaleString("id-ID") + " data menjadi 1 data!";
+}
+$("#binGo").onclick = () => runBin(parseInt($("#binIn").value, 10) || 2);
+
+/* ================= CONTOH SOAL: TABS & PEMBAHASAN ================= */
+$("#contohTabs").addEventListener("click", e => {
+  const b = e.target.closest(".tabbtn");
+  if (!b) return;
+  $$("#contohTabs .tabbtn").forEach(x => x.classList.toggle("on", x === b));
+  $$(".tabpane").forEach(p => p.classList.toggle("on", p.id === "pane-" + b.dataset.t));
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest(".toggle-bahas");
+  if (!t) return;
+  const bah = t.parentElement.querySelector(".bahas");
+  const open = bah.classList.toggle("show");
+  t.textContent = open ? "Sembunyikan Pembahasan" : "Tampilkan Pembahasan";
+});
+
+/* ================= LATIHAN: RENDER & CEK JAWABAN ================= */
+function normAns(s){
+  let t = String(s).toLowerCase().trim();
+  t = t.replace(/^(x|y|t|k|n|nilai x|nilai t|jawaban|hasil|jawabannya)\s*(=|:)?\s*/, "");
+  t = t.replace(/^[a-z]{1,4}\s*[=:]\s*/, "");
+  t = t.replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/\*/g, "").replace(/·/g, "");
+  t = t.replace(/(jam|tahun|kali|digit|detik|db|menit)$/, "");
+  const cands = [t, t.replace(/,/g, "."), t.replace(/\./g, ""), t.replace(/\./g, "").replace(/,/g, ".")];
+  return Array.from(new Set(cands.filter(Boolean)));
+}
+function matchAns(input, soal){
+  const inps = normAns(input);
+  if (soal.range){
+    for (const c of inps){
+      const v = parseFloat(c);
+      if (!isNaN(v) && v >= soal.range[0] && v <= soal.range[1]) return true;
+    }
+    return false;
+  }
+  return inps.some(c => soal.acc.includes(c));
+}
+function renderLatihan(containerId, arr, prefix){
+  const box = document.getElementById(containerId);
+  box.innerHTML = arr.map((s, i) => {
+    const id = prefix + i;
+    return '<div class="card" style="border-left:4px solid var(--p1)">' +
+      '<span class="tag m1">Soal ' + (i+1) + '</span>' +
+      '<p>' + s.q + '</p>' +
+      '<div class="fieldrow">' +
+        '<input type="text" id="' + id + '" placeholder="Ketik jawabanmu…" style="max-width:260px" aria-label="Jawaban soal ' + (i+1) + '">' +
+        '<button class="btn sm" data-cek="' + id + '">Cek Jawaban</button>' +
+        '<button class="btn ghost sm" data-bahas="' + id + '">Pembahasan</button>' +
+      '</div>' +
+      '<div class="fb" id="' + id + 'fb"></div>' +
+      '<div class="bahas" id="' + id + 'b"><h4>Pembahasan</h4>' + s.b + '</div>' +
+    '</div>';
+  }).join("");
+  box.addEventListener("click", e => {
+    const c = e.target.closest("[data-cek]");
+    const b = e.target.closest("[data-bahas]");
+    if (c){
+      const inp = document.getElementById(c.dataset.cek);
+      const fb = document.getElementById(c.dataset.cek + "fb");
+      const soal = arr[+c.dataset.cek.replace(prefix, "")];
+      if (!inp.value.trim()){
+        fb.className = "fb warn"; fb.textContent = "Isi dulu jawabanmu di kotak, ya!";
+        return;
+      }
+      if (matchAns(inp.value, soal)){
+        fb.className = "fb ok";
+        fb.innerHTML = "Benar! ✓ Hebat — jawabanmu tepat. Pelajari langkah pembahasannya untuk memperdalam.";
+      } else {
+        fb.className = "fb no";
+        fb.innerHTML = "Belum tepat ✗ — tidak apa-apa! Baca pembahasan di bawah, pahami langkahnya, lalu coba lagi.";
+      }
+      document.getElementById(c.dataset.cek + "b").classList.add("show");
+      c.textContent = "Cek Ulang";
+    }
+    if (b){
+      const bah = document.getElementById(b.dataset.bahas + "b");
+      const open = bah.classList.toggle("show");
+      b.textContent = open ? "Tutup Pembahasan" : "Pembahasan";
+    }
+  });
+}
+renderLatihan("latihan1", LAT1, "la1_");
+renderLatihan("latihan2", LAT2, "la2_");
+renderLatihan("latihan3", LAT3, "la3_");
+
+/* ================= KUIS: PENGATURAN ================= */
+function renderQuizStudents(){
+  $("#quizStudents").innerHTML = Array.from({length: state.count}, (_, i) =>
+    '<span class="chip" style="cursor:default">' + esc(stuName(i)) + '</span>').join("");
+}
+document.querySelectorAll("[data-min]").forEach(b => b.addEventListener("click", () => {
+  $("#qMin").value = b.dataset.min; $("#qSec").value = 0;
+}));
+$("#btnStartQuiz").onclick = () => {
+  const m = parseInt($("#qMin").value, 10) || 0;
+  const s = parseInt($("#qSec").value, 10) || 0;
+  const total = m * 60 + s;
+  const fb = $("#qTimeFb");
+  if (total <= 0){
+    fb.className = "fb warn";
+    fb.textContent = "Atur dulu waktu pengerjaan (minimal 1 detik).";
+    return;
+  }
+  fb.className = "fb";
+  const students = Array.from({length: state.count}, (_, i) => stuName(i));
+  state.quiz = {
+    students, total,
+    qs: KUIS.map(() => ({picks: Array(state.count).fill(null), saved: false})),
+    qi: 0, remaining: total, timerId: null, running: true, ended: false, finished: false
+  };
+  $("#btnEndQuizEarly").style.display = "inline-block";
+  $("#quizBanner").className = "banner";
+  $("#timerDisp").className = "timer";
+  renderQDots();
+  renderQ();
+  startTimer();
+  goToTitle("Kuis · Pengerjaan");
+};
+
+/* ================= KUIS: TIMER ================= */
+function fmtClock(sec){
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function renderTimer(){
+  const t = $("#timerDisp");
+  t.textContent = fmtClock(state.quiz ? state.quiz.remaining : 0);
+  if (!state.quiz) return;
+  t.className = "timer" + (state.quiz.remaining <= 15 ? " danger" : (state.quiz.remaining <= 60 ? " warn" : ""));
+}
+function startTimer(){
+  stopTimer();
+  renderTimer();
+  state.quiz.timerId = setInterval(() => {
+    state.quiz.remaining--;
+    renderTimer();
+    if (state.quiz.remaining <= 0){ state.quiz.remaining = 0; renderTimer(); stopTimer(); timeUp(); }
+  }, 1000);
+}
+function stopTimer(){
+  if (state.quiz && state.quiz.timerId){ clearInterval(state.quiz.timerId); state.quiz.timerId = null; }
+}
+$("#btnAdd15").onclick = () => {
+  if (!state.quiz || state.quiz.finished) return;
+  state.quiz.remaining += 15;
+  state.quiz.ended = false;
+  $("#quizBanner").className = "banner";
+  renderTimer();
+  if (!state.quiz.timerId) startTimer();
+  renderQ();
+};
+function timeUp(){
+  state.quiz.ended = true;
+  const banner = $("#quizBanner");
+  banner.innerHTML = "⏱ <b>Waktu habis!</b> Jawaban terkunci — konfirmasi &amp; pembahasan ditampilkan. <button class=\"btn ok\" id=\"btnEndFromBanner\">Akhiri Kuis &amp; Lihat Hasil</button>";
+  banner.className = "banner show";
+  $("#btnEndFromBanner").onclick = endQuiz;
+  renderQ();
+}
+
+/* ================= KUIS: DOT & SOAL ================= */
+function renderQDots(){
+  const box = $("#qDots");
+  box.innerHTML = KUIS.map((_, i) => {
+    const saved = state.quiz.qs[i].saved;
+    return '<button class="qdot' + (saved ? " saved" : "") + (i === state.quiz.qi ? " cur" : "") + '" data-q="' + i + '" title="Soal ' + (i+1) + '"></button>';
+  }).join("");
+}
+$("#qDots").addEventListener("click", e => {
+  const d = e.target.closest(".qdot");
+  if (d){ state.quiz.qi = +d.dataset.q; renderQDots(); renderQ(); }
+});
+
+function renderQ(){
+  const q = state.quiz;
+  if (!q) return;
+  const i = q.qi, soal = KUIS[i], st = q.qs[i];
+  const editable = !st.saved && !q.ended;
+  $("#qProg").textContent = "Soal " + (i+1) + " / " + KUIS.length;
+  const lvlTag = {mudah:"mudah", sedang:"sedang", sulit:"sulit", hots:"hots"}[soal.lvl];
+  const lvlLbl = {mudah:"Mudah", sedang:"Sedang", sulit:"Sulit", hots:"HOTS"}[soal.lvl];
+
+  const allPicked = q.students.every((_, si) => st.picks[si] !== null);
+  let html = '<div class="card">' +
+    '<span class="tag ' + lvlTag + '">' + lvlLbl + ' · Soal ' + (i+1) + '</span>' +
+    '<p style="font-size:1.08rem"><b>' + soal.t + '</b></p>' +
+    '<div class="opts">' + soal.o.map((o, oi) =>
+      '<div class="opt-row' + (st.saved ? (oi === soal.k ? " key" : "") : "") + '"><span class="abc">' + LETTERS[oi] + '.</span><span>' + o + '</span></div>'
+    ).join("") + '</div>';
+
+  if (st.saved){
+    html += '<div class="confirm">' +
+      '<div class="kline">✓ Jawaban tersimpan — Kunci Jawaban: ' + LETTERS[soal.k] + '</div>' +
+      q.students.map((nm, si) => {
+        const p = st.picks[si];
+        const ok = p === soal.k;
+        return '<div style="margin-top:8px;font-weight:700">' + esc(nm) + ' memilih ' +
+          (p === null ? '<span style="color:#64748b">— (kosong)</span>' :
+           '<span style="color:' + (ok ? "var(--green)" : "var(--rose)") + '">' + LETTERS[p] + " " + (ok ? "✓ Benar" : "✗ Salah") + '</span>') +
+        '</div>';
+      }).join("") + '</div>' +
+      '<div class="bahas show"><h4>Pembahasan Soal ' + (i+1) + '</h4>' + soal.b + '</div>';
+  } else {
+    html += '<div class="sboard"><h4>Papan Jawaban Siswa — tekan huruf pilihanmu</h4>' +
+      q.students.map((nm, si) => {
+        const p = st.picks[si];
+        return '<div class="srow"><span class="sname">' + esc(nm) + '</span>' +
+          LETTERS.map((lt, oi) =>
+            '<button class="pbtn' + (p === oi ? " sel" : "") + '" data-si="' + si + '" data-oi="' + oi + '" ' + (editable ? "" : "disabled") + '>' + lt + '</button>'
+          ).join("") +
+          '<span class="picked">' + (p === null ? "belum memilih" : "memilih " + LETTERS[p]) + '</span></div>';
+      }).join("") + '</div>';
+    if (editable){
+      html += '<div class="fieldrow" style="margin-top:12px">' +
+        '<button class="btn big" id="btnSimpan">Simpan Jawaban</button>' +
+        (allPicked ? '<span class="fb ok" style="display:inline-block;margin-top:0">Semua siswa sudah menjawab! Tekan Simpan Jawaban.</span>'
+                   : '<span class="hint">Siswa yang belum memilih akan tercatat <b>kosong</b> saat disimpan.</span>') +
+      '</div>';
+    } else {
+      html += '<div class="fb warn">Jawaban terkunci karena waktu habis. Tekan <b>+15 detik</b> untuk melanjutkan pengerjaan.</div>';
+    }
+  }
+  html += '</div>';
+  $("#qCard").innerHTML = html;
+  renderQDots();
+
+  const pbtns = $$("#qCard .pbtn");
+  pbtns.forEach(b => b.addEventListener("click", () => {
+    st.picks[+b.dataset.si] = +b.dataset.oi;
+    renderQ();
+  }));
+  const simpan = $("#btnSimpan");
+  if (simpan) simpan.onclick = saveCurrent;
+  $("#btnPrevQ").disabled = i === 0;
+  $("#btnNextQ").disabled = i === KUIS.length - 1;
+}
+$("#btnPrevQ").onclick = () => { if (state.quiz && state.quiz.qi > 0){ state.quiz.qi--; renderQ(); } };
+$("#btnNextQ").onclick = () => { if (state.quiz && state.quiz.qi < KUIS.length - 1){ state.quiz.qi++; renderQ(); } };
+
+function saveCurrent(){
+  const q = state.quiz;
+  if (!q || q.ended) return;
+  const st = q.qs[q.qi];
+  st.saved = true;
+  renderQ();
+  const allDone = q.qs.every(s => s.saved);
+  if (allDone){
+    q.finished = true;
+    stopTimer();
+    const banner = $("#quizBanner");
+    banner.innerHTML = "🎉 <b>Semua soal selesai!</b> Kunci jawaban &amp; pembahasan tiap soal sudah tampil. <button class=\"btn ok\" id=\"btnEndFromBanner2\">Akhiri Kuis &amp; Lihat Hasil</button>";
+    banner.className = "banner show";
+    $("#btnEndFromBanner2").onclick = endQuiz;
+  }
+}
+
+/* ================= KUIS: AKHIRI & HASIL ================= */
+function endQuiz(){
+  const q = state.quiz;
+  if (!q) return;
+  q.finished = true;
+  stopTimer();
+  $("#btnEndQuizEarly").style.display = "none";
+  renderReview();
+  renderHasil();
+  goToTitle("Hasil Kuis Siswa");
+}
+$("#btnEndQuizEarly").onclick = endQuiz;
+
+function scoreOf(si){
+  const q = state.quiz;
+  let benar = 0, kosong = 0;
+  q.qs.forEach((st, i) => {
+    const p = st.picks[si];
+    if (p === null) kosong++;
+    else if (p === KUIS[i].k) benar++;
+  });
+  const salah = KUIS.length - benar - kosong;
+  return {benar, salah, kosong, nilai: Math.round(1000 * benar / KUIS.length) / 10};
+}
+function renderHasil(){
+  const wrap = $("#hasilWrap");
+  const q = state.quiz;
+  if (!q){
+    wrap.innerHTML = '<div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b> untuk memulai.</div>';
+    return;
+  }
+  const stats = q.students.map((_, si) => scoreOf(si));
+  const order = stats.map((s, i) => i).sort((a, b) => stats[b].nilai - stats[a].nilai);
+  const medals = ["JUARA 1 🥇", "JUARA 2 🥈", "JUARA 3 🥉", "JUARA 4"];
+  let html = '<div class="res-grid">' + order.map((si, rank) => {
+    const s = stats[si];
+    return '<div class="res-card">' +
+      '<div class="medal">' + (q.students.length > 1 ? medals[rank] : "NILAI AKHIR") + '</div>' +
+      '<div class="nm">' + esc(q.students[si]) + '</div>' +
+      '<div class="score">' + String(s.nilai).replace(".", ",") + '</div>' +
+      '<div class="bar"><span style="width:' + s.nilai + '%"></span></div>' +
+      '<div class="rstat"><span class="b">✓ ' + s.benar + ' benar</span><span class="s">✗ ' + s.salah + ' salah</span><span class="k">— ' + s.kosong + ' kosong</span></div>' +
+    '</div>';
+  }).join("") + '</div>';
+
+  html += '<div class="card"><h3>Detail Jawaban per Soal</h3><div class="table-wrap"><table>' +
+    '<tr><th>No</th><th>Kunci</th>' + q.students.map(nm => '<th>' + esc(nm) + '</th>').join("") + '</tr>' +
+    KUIS.map((soal, i) => {
+      let row = '<tr><td>' + (i+1) + '</td><td class="ok">' + LETTERS[soal.k] + '</td>';
+      q.students.forEach((_, si) => {
+        const p = q.qs[i].picks[si];
+        const ok = p === soal.k;
+        row += '<td' + (p === null ? '' : (ok ? ' class="ok"' : ' style="color:var(--rose);font-weight:700"')) + '>' +
+          (p === null ? "—" : LETTERS[p] + (ok ? " ✓" : " ✗")) + '</td>';
+      });
+      return row + '</tr>';
+    }).join("") +
+    '</table></div></div>';
+
+  html += '<div class="fieldrow" style="justify-content:center">' +
+    '<button class="btn ghost" onclick="goToTitle(\'Kuis · Pembahasan Lengkap\')">Lihat Pembahasan Lengkap</button>' +
+    '<button class="btn danger" id="btnResetQuiz">Ulangi Kuis (Reset)</button>' +
+  '</div>';
+  wrap.innerHTML = html;
+  $("#btnResetQuiz").onclick = () => {
+    stopTimer();
+    state.quiz = null;
+    $("#reviewWrap").innerHTML = '<div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b>, atur waktu, dan mulai kuis.</div>';
+    $("#hasilWrap").innerHTML = '<div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b> untuk memulai.</div>';
+    $("#timerDisp").textContent = "--:--";
+    $("#qProg").textContent = "Soal — / 20";
+    goToTitle("Kuis · Pengaturan");
+  };
+}
+
+function renderReview(){
+  const wrap = $("#reviewWrap");
+  const q = state.quiz;
+  if (!q){
+    wrap.innerHTML = '<div class="empty">Kuis belum dikerjakan. Buka slide <b>Kuis · Pengaturan</b>, atur waktu, dan mulai kuis.</div>';
+    return;
+  }
+  wrap.innerHTML = KUIS.map((soal, i) => {
+    const st = q.qs[i];
+    return '<details><summary>Soal ' + (i+1) + ' · Kunci: <b style="color:var(--green)">' + LETTERS[soal.k] + '</b> · <span class="tag ' + soal.lvl + '" style="margin:0">' +
+      ({mudah:"Mudah",sedang:"Sedang",sulit:"Sulit",hots:"HOTS"})[soal.lvl] + '</span></summary>' +
+      '<div class="dbody">' +
+        '<p><b>' + soal.t + '</b></p>' +
+        '<p class="muted">Jawaban siswa: ' + q.students.map((nm, si) => {
+          const p = st.picks[si];
+          return esc(nm) + " = " + (p === null ? "—" : LETTERS[p] + (p === soal.k ? " ✓" : " ✗"));
+        }).join(" &nbsp;·&nbsp; ") + '</p>' +
+        '<div class="bahas show" style="margin-top:8px"><h4>Pembahasan</h4>' + soal.b + '</div>' +
+      '</div></details>';
+  }).join("");
+}
+
+/* ================= REFLEKSI: PENILAIAN DIRI ================= */
+$("#rateBtns").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  $$("#rateBtns .chip").forEach(x => x.classList.toggle("on", x === b));
+  const msgs = {
+    1: "Tidak apa-apa! Coba buka lagi slide materi dan latihan, lalu tanyakan ke gurumu.",
+    2: "Bagus, sudah ada progres. Perbanyak latihan di bagian sifat-sifat logaritma.",
+    3: "Cukup paham! Coba ulangi contoh soal HOTS untuk naik level.",
+    4: "Hebat! Kamu hampir sempurna — tantang dirimu dengan kuis ulangan.",
+    5: "Luar biasa! Kamu siap menghadapi soal HOTS logaritma. 🎉"
+  };
+  const fb = $("#rateFb");
+  fb.className = "fb ok";
+  fb.textContent = msgs[b.dataset.r];
+});
+
+/* ================= INIT ================= */
+buildMenu();
+renderStuInputs();
+renderQuizStudents();
+goTo(0);
+</script>
+</body>
+</html>
